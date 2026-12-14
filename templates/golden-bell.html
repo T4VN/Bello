@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Rung Chuông Vàng / Golden Bell</title>
+  <style>
+    :root { --gold: #ffb800; --gold-soft: #fff7d6; --blue: #2563eb; --mint: #10b981; --coral: #ef4444; --ink: #1e293b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #b45309 0%, #1e1b4b 100%); color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .stage {
+      width: min(100%, 1280px); aspect-ratio: 16 / 9;
+      background: linear-gradient(155deg, #1e1b4b 0%, #312e81 55%, #78350f 100%);
+      border: 4px solid #ffd84d; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      padding: 18px 26px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.45rem); }
+    .brand-bell { width: 40px; height: 40px; border-radius: 12px; background: var(--gold-soft); display: flex; align-items: center; justify-content: center; }
+    .brand-bell svg, .ctrl-btn svg { width: 20px; height: 20px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12);
+      color: #fff; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+    }
+    .arena {
+      flex: 1; display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: center; min-height: 0;
+    }
+    .bell-col {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      background: rgba(255,255,255,0.08); border: 2px solid rgba(255,216,77,0.45);
+      border-radius: 24px; padding: 22px 16px;
+    }
+    .big-bell { width: 140px; height: 140px; transform-origin: top center; }
+    .big-bell.ringing { animation: bellRing 0.55s ease-in-out 3; }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(16deg); }
+      75% { transform: rotate(-16deg); }
+    }
+    .big-timer {
+      font-size: 2.8rem; font-weight: 900; color: #ffd84d;
+      background: rgba(0,0,0,0.3); padding: 6px 24px; border-radius: 999px;
+    }
+    .q-panel {
+      background: #ffffff; color: var(--ink); border-radius: 24px; padding: 26px 30px;
+      display: flex; flex-direction: column; gap: 16px; max-height: 100%; overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; font-weight: 800; }
+    .badge { padding: 5px 14px; border-radius: 999px; background: #fff7d6; color: #b45309; font-size: 0.9rem; }
+    .q-text { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 800; margin: 0; line-height: 1.35; }
+    .opts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .opt-card {
+      border: 2.5px solid #cbd5e1; background: #f8fafc; border-radius: 14px; padding: 14px 16px;
+      font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 10px;
+    }
+    .opt-card.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-letter { width: 32px; height: 32px; border-radius: 9px; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .answer-banner { display: none; padding: 14px 18px; border-radius: 14px; background: #dcfce7; color: #166534; font-weight: 800; font-size: 1.1rem; }
+    .answer-banner.show { display: block; }
+    .panel-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .btn { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%); color: var(--ink); }
+    .btn-blue { background: var(--blue); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span id="stageTitle">Bello - Rung Chuông Vàng</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnSound" aria-label="Toggle sound"></button>
+        <button type="button" class="ctrl-btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="arena">
+      <div class="bell-col">
+        <svg class="big-bell" id="bigBell" viewBox="0 0 128 128" fill="none">
+          <circle cx="64" cy="20" r="8" stroke="#FFD84D" stroke-width="6"/>
+          <circle cx="64" cy="100" r="11" fill="#D97706"/>
+          <path d="M64 25C42 25 30 40 29 63C28 74 23 82 18 88C16 91 18 95 22 95H106C110 95 112 91 110 88C105 82 100 74 99 63C98 40 86 25 64 25Z" fill="#FFB800" stroke="#FFF7D6" stroke-width="3.5"/>
+          <circle cx="50" cy="60" r="5" fill="#1E293B"/>
+          <circle cx="78" cy="60" r="5" fill="#1E293B"/>
+          <path d="M54 70Q64 80 74 70" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="big-timer" id="bigTimer">15s</div>
+        <div id="qProgress" style="font-weight:800; opacity:0.9;">1 / 6</div>
+      </div>
+
+      <div class="q-panel" id="qPanel"></div>
+    </div>
+  </div>
+
+  <script>
+    /*__BELLO_DATA__*/
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Rung Chuông Vàng - Bello Demo',
+        lang: 'vi',
+        seconds: 15,
+        questions: [
+          { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.' },
+          { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.' },
+          { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.' },
+          { type: 'open', question: 'Kể tên 3 việc làm bảo vệ môi trường.', options: [], answer: 'Tắt điện khi ra ngoài; phân loại rác; trồng cây xanh.', explanation: 'Cả lớp cùng giơ bảng hoặc trả lời.' }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home', startTimer: 'Start Countdown', reveal: 'Ring Bell & Show Answer', next: 'Next Question ->',
+            done: 'Congratulations! All questions completed!', replay: 'Play Again', ans: 'Correct Answer:', timesUp: '0s',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', open: 'Open-ended', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ', startTimer: 'Bắt đầu đếm ngược', reveal: 'Rung chuông & Hiện đáp án', next: 'Câu tiếp theo ->',
+            done: 'Chúc mừng! Đã hoàn thành bộ câu hỏi Rung Chuông Vàng!', replay: 'Chơi lại từ đầu', ans: 'Đáp án đúng:', timesUp: 'Hết giờ',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', open: 'Tự luận', order: 'Sắp xếp' }
+          };
+
+      const SVG_ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      };
+
+      let soundOn = true, idx = 0, timerId = null;
+
+      function playBell() {
+        if (!soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [880, 1175, 1318].forEach((f, i) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.value = f;
+            g.gain.setValueAtTime(0.16, ctx.currentTime + i * 0.12);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.5);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.12); osc.stop(ctx.currentTime + i * 0.12 + 0.5);
+          });
+        } catch {}
+      }
+
+      function ringVisual() {
+        const bell = document.getElementById('bigBell');
+        bell.classList.remove('ringing');
+        void bell.offsetWidth;
+        bell.classList.add('ringing');
+        playBell();
+      }
+
+      function render() {
+        clearInterval(timerId);
+        const total = DATA.questions.length;
+        const panel = document.getElementById('qPanel');
+        document.getElementById('qProgress').textContent = `${Math.min(idx + 1, total)} / ${total}`;
+        document.getElementById('bigTimer').textContent = `${DATA.seconds || 15}s`;
+
+        if (idx >= total) {
+          ringVisual();
+          panel.innerHTML = `<div style="text-align:center; padding:32px 12px;"><h2 style="font-size:2rem; margin:0 0 18px;">${TXT.done}</h2><button type="button" class="btn btn-gold" id="btnReplay">${TXT.replay}</button></div>`;
+          document.getElementById('btnReplay').onclick = () => { idx = 0; render(); };
+          return;
+        }
+
+        const q = DATA.questions[idx];
+        const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+        let optsHtml = '';
+        if ((q.type === 'mcq' || q.type === 'order') && q.options?.length) {
+          optsHtml = `<div class="opts-grid">${q.options.map((o, i) => {
+            const letter = String.fromCharCode(65 + i);
+            return `<div class="opt-card" data-letter="${letter}"><span class="opt-letter">${letter}</span><span>${o}</span></div>`;
+          }).join('')}</div>`;
+        }
+
+        panel.innerHTML = `
+          <div class="q-meta"><span class="badge">${TXT.types[q.type] || TXT.types.mcq}</span><span>#${idx + 1}</span></div>
+          <h2 class="q-text">${q.question}</h2>
+          ${optsHtml}
+          <div class="answer-banner" id="ansBanner"></div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-blue" id="btnStartTimer">${TXT.startTimer}</button>
+            <button type="button" class="btn btn-gold" id="btnReveal">${TXT.reveal}</button>
+          </div>
+        `;
+
+        document.getElementById('btnStartTimer').onclick = () => {
+          clearInterval(timerId);
+          let left = DATA.seconds || 15;
+          document.getElementById('bigTimer').textContent = `${left}s`;
+          timerId = setInterval(() => {
+            left--;
+            document.getElementById('bigTimer').textContent = left > 0 ? `${left}s` : TXT.timesUp;
+            if (left <= 0) { clearInterval(timerId); ringVisual(); }
+          }, 1000);
+        };
+
+        document.getElementById('btnReveal').onclick = () => {
+          clearInterval(timerId);
+          ringVisual();
+          if (q.type === 'mcq') {
+            panel.querySelectorAll('.opt-card').forEach((card) => {
+              if (expected.includes(card.getAttribute('data-letter'))) card.classList.add('correct');
+            });
+          }
+          const ansText = q.type === 'order' ? (q.options || []).join(' -> ') : q.answer;
+          const banner = document.getElementById('ansBanner');
+          banner.textContent = `${TXT.ans} ${ansText} ${q.explanation ? '- ' + q.explanation : ''}`;
+          banner.classList.add('show');
+
+          panel.querySelector('.panel-actions').innerHTML = `<button type="button" class="btn btn-blue" id="btnNext">${TXT.next}</button>`;
+          document.getElementById('btnNext').onclick = () => { idx++; render(); };
+        };
+      }
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+      const btnSound = document.getElementById('btnSound');
+      btnSound.innerHTML = SVG_ICONS.soundOn;
+      btnSound.onclick = function () { soundOn = !soundOn; this.innerHTML = soundOn ? SVG_ICONS.soundOn : SVG_ICONS.soundOff; };
+      document.getElementById('btnReset').onclick = () => { idx = 0; render(); };
+      document.getElementById('btnFullscreen').onclick = () => { if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

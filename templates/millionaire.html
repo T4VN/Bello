@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Ai Là Triệu Phú / Millionaire Quiz</title>
+  <style>
+    :root { --gold: #ffb800; --blue: #2563eb; --mint: #10b981; --coral: #ef4444; --ink: #1e293b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #020617; color: #fff; display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .stage {
+      width: min(100%, 1280px); aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 35% 30%, #1d4ed8 0%, #0f172a 70%, #020617 100%);
+      border: 4px solid #60a5fa; border-radius: 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+      padding: 18px 24px; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.45rem); }
+    .brand-bell { width: 38px; height: 38px; border-radius: 12px; background: #fff7d6; display: flex; align-items: center; justify-content: center; }
+    .brand-bell svg, .ctrl-btn svg { width: 19px; height: 19px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1);
+      color: #fff; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem;
+    }
+    .layout { flex: 1; display: grid; grid-template-columns: 1fr 240px; gap: 20px; min-height: 0; }
+    .play-col { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-height: 0; }
+    .lifelines { display: flex; gap: 10px; flex-wrap: wrap; }
+    .life-btn {
+      border: 2px solid #60a5fa; background: rgba(37,99,235,0.28); color: #fff; font-weight: 800;
+      padding: 8px 18px; border-radius: 999px; cursor: pointer; font-size: 0.92rem;
+    }
+    .life-btn:disabled { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
+    .q-box {
+      background: linear-gradient(180deg, rgba(30,58,138,0.92), rgba(15,23,42,0.95));
+      border: 2.5px solid #93c5fd; border-radius: 22px; padding: 24px 28px;
+      font-size: clamp(1.25rem, 2.1vw, 1.8rem); font-weight: 800; line-height: 1.38; text-align: center;
+    }
+    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .opt-btn {
+      border: 2px solid #60a5fa; background: rgba(15,23,42,0.85); color: #fff; border-radius: 999px;
+      padding: 15px 20px; text-align: left; font-size: clamp(1rem, 1.45vw, 1.2rem); font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; gap: 12px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(255,184,0,0.2); }
+    .opt-btn.correct { border-color: var(--mint); background: #16a34a; }
+    .opt-btn.wrong { border-color: var(--coral); background: #dc2626; }
+    .opt-btn.hidden50 { visibility: hidden; }
+    .opt-letter { color: var(--gold); font-weight: 900; }
+    .ladder {
+      background: rgba(15,23,42,0.85); border: 2px solid rgba(147,197,253,0.45);
+      border-radius: 20px; padding: 14px; display: flex; flex-direction: column-reverse; justify-content: center; gap: 6px; overflow-y: auto;
+    }
+    .step-row {
+      display: flex; justify-content: space-between; padding: 6px 12px; border-radius: 10px;
+      font-weight: 800; font-size: 0.92rem; color: #cbd5e1;
+    }
+    .step-row.active { background: var(--gold); color: var(--ink); }
+    .step-row.passed { color: #34d399; }
+    .feedback-bar {
+      min-height: 46px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(255,255,255,0.08); border-radius: 14px; padding: 10px 16px; font-weight: 700;
+    }
+    .btn-next { border: 0; border-radius: 999px; padding: 10px 22px; background: var(--gold); color: var(--ink); font-weight: 900; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span id="stageTitle">Bello - Ai Là Triệu Phú</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnReset">Reset</button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="play-col">
+        <div class="lifelines">
+          <button type="button" class="life-btn" id="life50">50 : 50</button>
+          <button type="button" class="life-btn" id="lifeClass"></button>
+          <button type="button" class="life-btn" id="lifeSkip"></button>
+        </div>
+        <div class="q-box" id="qBox"></div>
+        <div id="optsWrap"></div>
+        <div class="feedback-bar">
+          <span id="fbText"></span>
+          <button type="button" class="btn-next" id="btnNext" style="display:none;"></button>
+        </div>
+      </div>
+      <div class="ladder" id="ladder"></div>
+    </div>
+  </div>
+
+  <script>
+    /*__BELLO_DATA__*/
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Ai Là Triệu Phú - Bello Demo',
+        lang: 'vi',
+        questions: [
+          { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế', 'Cần Thơ'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.' },
+          { type: 'mcq', question: 'Hành tinh nào được gọi là Hành tinh Đỏ?', options: ['Sao Kim', 'Sao Hỏa', 'Sao Mộc', 'Sao Thổ'], answer: 'B', explanation: 'Bề mặt Sao Hỏa giàu oxit sắt.' },
+          { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.' },
+          { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.' }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? { home: 'Home', askClass: 'Ask Class', skip: 'Skip Question', next: 'Next ->', correct: 'Correct!', wrong: 'Correct answer:', win: 'MILLIONAIRE CHAMPION!', reveal: 'Show Answer', check: 'Check', trueL: 'TRUE', falseL: 'FALSE', classHint: 'Class vote! Raise hands to help!' }
+        : { home: 'Trang chủ', askClass: 'Hỏi cả lớp', skip: 'Đổi câu', next: 'Câu tiếp ->', correct: 'Chính xác!', wrong: 'Đáp án đúng:', win: 'CHÚC MỪNG CHIẾN THẮNG TRIỆU PHÚ!', reveal: 'Hiện đáp án', check: 'Kiểm tra', trueL: 'ĐÚNG', falseL: 'SAI', classHint: 'Quyền trợ giúp: Mời cả lớp giơ tay bình chọn!' };
+
+      let idx = 0, used50 = false, usedClass = false, usedSkip = false;
+
+      function playTone(freqs) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          freqs.forEach((f, i) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.value = f;
+            g.gain.setValueAtTime(0.14, ctx.currentTime + i * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (i + 1) * 0.12);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.1); osc.stop(ctx.currentTime + (i + 1) * 0.12);
+          });
+        } catch {}
+      }
+
+      function renderLadder() {
+        const el = document.getElementById('ladder');
+        el.innerHTML = DATA.questions.map((_, i) => {
+          const prize = (i + 1) * 100;
+          const cls = i === idx ? 'active' : (i < idx ? 'passed' : '');
+          return `<div class="step-row ${cls}"><span>#${i + 1}</span><span>${prize} pts</span></div>`;
+        }).join('');
+      }
+
+      function render() {
+        renderLadder();
+        document.getElementById('life50').disabled = used50;
+        document.getElementById('lifeClass').disabled = usedClass;
+        document.getElementById('lifeSkip').disabled = usedSkip;
+
+        const qBox = document.getElementById('qBox');
+        const wrap = document.getElementById('optsWrap');
+        const fb = document.getElementById('fbText');
+        const btnNext = document.getElementById('btnNext');
+        fb.textContent = '';
+        btnNext.style.display = 'none';
+
+        if (idx >= DATA.questions.length) {
+          playTone([523, 659, 784, 1046]);
+          qBox.textContent = TXT.win;
+          wrap.innerHTML = '';
+          return;
+        }
+
+        const q = DATA.questions[idx];
+        qBox.textContent = q.question;
+        wrap.innerHTML = '';
+        let done = false;
+
+        function complete(ok, msg) {
+          if (done) return;
+          done = true;
+          playTone(ok ? [523, 659, 784] : [260, 200]);
+          fb.textContent = ok ? `${TXT.correct} ${q.explanation ? '- ' + q.explanation : ''}` : `${msg || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          btnNext.textContent = TXT.next;
+          btnNext.style.display = 'inline-block';
+          btnNext.onclick = () => { idx++; render(); };
+        }
+
+        if (q.type === 'mcq' && q.options?.length) {
+          const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const grid = document.createElement('div');
+          grid.className = 'opts-grid';
+          q.options.forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'opt-btn'; btn.setAttribute('data-letter', letter);
+            btn.innerHTML = `<span class="opt-letter">${letter}:</span><span>${opt}</span>`;
+            btn.onclick = () => {
+              if (done) return;
+              const ok = expected.includes(letter);
+              btn.classList.add(ok ? 'correct' : 'wrong');
+              complete(ok);
+            };
+            grid.appendChild(btn);
+          });
+          wrap.appendChild(grid);
+        } else if (q.type === 'tf') {
+          const isTrue = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
+          const grid = document.createElement('div'); grid.className = 'opts-grid';
+          [{ l: TXT.trueL, v: true }, { l: TXT.falseL, v: false }].forEach((it) => {
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
+            btn.style.justifyContent = 'center'; btn.textContent = it.l;
+            btn.onclick = () => { if (done) return; const ok = it.v === isTrue; btn.classList.add(ok ? 'correct' : 'wrong'); complete(ok); };
+            grid.appendChild(btn);
+          });
+          wrap.appendChild(grid);
+        } else {
+          wrap.innerHTML = `<div style="display:flex; gap:10px;"><input id="txtAns" style="flex:1; padding:14px 18px; border-radius:999px; border:2px solid #60a5fa; font-size:1.15rem;" /><button type="button" class="btn-next" id="btnSub">${q.type === 'open' ? TXT.reveal : TXT.check}</button></div>`;
+          document.getElementById('btnSub').onclick = () => {
+            if (q.type === 'open') { complete(true, q.answer); fb.textContent = q.answer; return; }
+            const val = (document.getElementById('txtAns').value || '').trim().toLowerCase();
+            const accepted = String(q.answer || '').split('/').map((s) => s.trim().toLowerCase());
+            complete(accepted.includes(val));
+          };
+        }
+      }
+
+      document.getElementById('life50').onclick = () => {
+        if (used50) return;
+        const q = DATA.questions[idx];
+        if (!q || q.type !== 'mcq') return;
+        const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+        const wrongBtns = [...document.querySelectorAll('.opt-btn')].filter((b) => !expected.includes(b.getAttribute('data-letter')));
+        wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach((b) => b.classList.add('hidden50'));
+        used50 = true;
+        document.getElementById('life50').disabled = true;
+      };
+      document.getElementById('lifeClass').onclick = () => { usedClass = true; document.getElementById('lifeClass').disabled = true; document.getElementById('fbText').textContent = TXT.classHint; };
+      document.getElementById('lifeSkip').onclick = () => { usedSkip = true; idx++; render(); };
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+      document.getElementById('lifeClass').textContent = TXT.askClass;
+      document.getElementById('lifeSkip').textContent = TXT.skip;
+      document.getElementById('btnReset').onclick = () => { idx = 0; used50 = usedClass = usedSkip = false; render(); };
+      document.getElementById('btnFullscreen').onclick = () => { if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.(); else document.exitFullscreen?.(); };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
