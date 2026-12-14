@@ -96,6 +96,22 @@
       };
 
       const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      (function (d) {
+        if (!d || !Array.isArray(d.questions)) return;
+        function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        if (d.shuffleQuestions) shuf(d.questions);
+        if (d.shuffleOptions) {
+          d.questions.forEach((q) => {
+            if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 1) {
+              const exp = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+              const items = q.options.map((txt, i) => ({ txt, ok: exp.includes(String.fromCharCode(65 + i)) }));
+              shuf(items);
+              q.options = items.map((x) => x.txt);
+              q.answer = items.map((x, i) => (x.ok ? String.fromCharCode(65 + i) : '')).filter(Boolean).join(', ');
+            }
+          });
+        }
+      })(DATA);
       const IS_EN = DATA.lang === 'en';
       const TXT = IS_EN
         ? {

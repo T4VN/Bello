@@ -54,6 +54,7 @@
     .q-text { font-size: clamp(1.3rem, 2.2vw, 1.85rem); font-weight: 800; margin: 0; }
     .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
     .opt-btn { border: 2.5px solid #cbd5e1; background: #f8fafc; color: var(--ink); border-radius: 14px; padding: 14px 16px; text-align: left; font-size: 1.15rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
     .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
     .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
     .opt-letter { width: 32px; height: 32px; border-radius: 9px; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
@@ -67,6 +68,37 @@
     .btn-win { background: var(--mint); color: #fff; }
     .btn-miss { background: var(--coral); color: #fff; }
     .btn-close { background: #e2e8f0; color: var(--ink); }
+
+    /* Responsive: Tablet & Mobile Portrait */
+    @media (max-width: 900px) {
+      body { padding: 0; align-items: stretch; }
+      .stage { aspect-ratio: auto; min-height: 100dvh; height: auto; border-radius: 0; border: 0; padding: 12px; overflow: visible; }
+      .topbar { flex-wrap: wrap; gap: 8px; }
+      .brand { font-size: 1rem; }
+      .controls { width: 100%; justify-content: flex-end; gap: 6px; }
+      .ctrl-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
+      .modal-backdrop { position: fixed; padding: 12px; }
+      .q-card { padding: 18px 16px; border-radius: 18px; gap: 12px; }
+      .q-text { font-size: 1.2rem; }
+      .options-grid, .opts-grid { grid-template-columns: 1fr !important; }
+      .boxes-grid, .map-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+      .gift-box { min-height: 104px; padding: 12px; font-size: 1rem; }
+      .wheel-area { flex-direction: column; gap: 16px; }
+      .wheel-wrap { width: min(100%, 290px); height: auto; }
+      .wheel-side { align-items: center; text-align: center; }
+      .arena, .layout, .draw-layout { grid-template-columns: 1fr !important; gap: 14px; }
+      .bell-col { flex-direction: row; justify-content: space-around; padding: 12px; }
+      .big-bell { width: 72px; height: 72px; }
+      .big-timer { font-size: 1.8rem; padding: 4px 16px; }
+      .slot-cabinet { padding: 12px 14px; gap: 10px; }
+      .plush-row { flex-wrap: wrap; justify-content: center; padding-top: 72px; }
+      .plush-item { width: 68px; height: 74px; }
+      .lane { flex-direction: column; align-items: stretch; gap: 6px; }
+      .lane-label { width: auto; }
+      .goal { width: 100%; height: 165px; }
+      .puzzle-frame { min-height: 300px; }
+      .ladder { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -121,6 +153,22 @@
       };
 
       const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      (function (d) {
+        if (!d || !Array.isArray(d.questions)) return;
+        function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        if (d.shuffleQuestions) shuf(d.questions);
+        if (d.shuffleOptions) {
+          d.questions.forEach((q) => {
+            if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 1) {
+              const exp = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+              const items = q.options.map((txt, i) => ({ txt, ok: exp.includes(String.fromCharCode(65 + i)) }));
+              shuf(items);
+              q.options = items.map((x) => x.txt);
+              q.answer = items.map((x, i) => (x.ok ? String.fromCharCode(65 + i) : '')).filter(Boolean).join(', ');
+            }
+          });
+        }
+      })(DATA);
       const IS_EN = DATA.lang === 'en';
       const TXT = IS_EN
         ? { home: 'Home', team: 'Team', wholeClass: 'Class', nextQ: 'LAUNCH QUESTION', done: 'RACE FINISHED!', remain: (n) => `${n} left`, correct: 'Boost! Rocket advances!', wrong: 'Correct answer:', close: 'Back to Track', reveal: 'Show Answer', good: 'Advance!', miss: 'Stay', check: 'Check', trueL: 'TRUE', falseL: 'FALSE' }
@@ -181,15 +229,41 @@
 
         if (q.type === 'mcq' && q.options?.length) {
           const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const multi = expected.length > 1;
+          const selected = new Set();
           const grid = document.createElement('div'); grid.className = 'options-grid';
           q.options.forEach((o, i) => {
             const letter = String.fromCharCode(65 + i);
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
+            btn.setAttribute('data-letter', letter);
             btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${o}</span>`;
-            btn.onclick = () => { if (done) return; const ok = expected.includes(letter); btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); };
+            btn.onclick = () => {
+              if (done) return;
+              if (!multi) {
+                const ok = expected.includes(letter);
+                btn.classList.add(ok ? 'correct' : 'wrong');
+                finish(ok);
+              } else {
+                if (selected.has(letter)) selected.delete(letter); else selected.add(letter);
+                btn.classList.toggle('selected', selected.has(letter));
+              }
+            };
             grid.appendChild(btn);
           });
           body.appendChild(grid);
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckMcq">${TXT.check}</button>`;
+            document.getElementById('btnCheckMcq').onclick = () => {
+              if (done) return;
+              const ok = Array.from(selected).sort().join(',') === [...expected].sort().join(',');
+              grid.querySelectorAll('.opt-btn').forEach((b) => {
+                const l = b.getAttribute('data-letter');
+                if (expected.includes(l)) b.classList.add('correct');
+                else if (selected.has(l)) b.classList.add('wrong');
+              });
+              finish(ok);
+            };
+          }
         } else if (q.type === 'tf') {
           const isTrue = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
           const grid = document.createElement('div'); grid.className = 'options-grid';

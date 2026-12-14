@@ -68,6 +68,37 @@
     .btn { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; font-size: 1rem; cursor: pointer; }
     .btn-gold { background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%); color: var(--ink); }
     .btn-blue { background: var(--blue); color: #fff; }
+
+    /* Responsive: Tablet & Mobile Portrait */
+    @media (max-width: 900px) {
+      body { padding: 0; align-items: stretch; }
+      .stage { aspect-ratio: auto; min-height: 100dvh; height: auto; border-radius: 0; border: 0; padding: 12px; overflow: visible; }
+      .topbar { flex-wrap: wrap; gap: 8px; }
+      .brand { font-size: 1rem; }
+      .controls { width: 100%; justify-content: flex-end; gap: 6px; }
+      .ctrl-btn { padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
+      .modal-backdrop { position: fixed; padding: 12px; }
+      .q-card { padding: 18px 16px; border-radius: 18px; gap: 12px; }
+      .q-text { font-size: 1.2rem; }
+      .options-grid, .opts-grid { grid-template-columns: 1fr !important; }
+      .boxes-grid, .map-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10px; }
+      .gift-box { min-height: 104px; padding: 12px; font-size: 1rem; }
+      .wheel-area { flex-direction: column; gap: 16px; }
+      .wheel-wrap { width: min(100%, 290px); height: auto; }
+      .wheel-side { align-items: center; text-align: center; }
+      .arena, .layout, .draw-layout { grid-template-columns: 1fr !important; gap: 14px; }
+      .bell-col { flex-direction: row; justify-content: space-around; padding: 12px; }
+      .big-bell { width: 72px; height: 72px; }
+      .big-timer { font-size: 1.8rem; padding: 4px 16px; }
+      .slot-cabinet { padding: 12px 14px; gap: 10px; }
+      .plush-row { flex-wrap: wrap; justify-content: center; padding-top: 72px; }
+      .plush-item { width: 68px; height: 74px; }
+      .lane { flex-direction: column; align-items: stretch; gap: 6px; }
+      .lane-label { width: auto; }
+      .goal { width: 100%; height: 165px; }
+      .puzzle-frame { min-height: 300px; }
+      .ladder { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -130,6 +161,22 @@
       };
 
       const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      (function (d) {
+        if (!d || !Array.isArray(d.questions)) return;
+        function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        if (d.shuffleQuestions) shuf(d.questions);
+        if (d.shuffleOptions) {
+          d.questions.forEach((q) => {
+            if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 1) {
+              const exp = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+              const items = q.options.map((txt, i) => ({ txt, ok: exp.includes(String.fromCharCode(65 + i)) }));
+              shuf(items);
+              q.options = items.map((x) => x.txt);
+              q.answer = items.map((x, i) => (x.ok ? String.fromCharCode(65 + i) : '')).filter(Boolean).join(', ');
+            }
+          });
+        }
+      })(DATA);
       const IS_EN = DATA.lang === 'en';
       const TXT = IS_EN
         ? {

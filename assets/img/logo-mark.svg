@@ -1,56 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Bello mascot icon">
   <defs>
-    <linearGradient id="belloBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FFF7D6" />
-      <stop offset="100%" stop-color="#FFE38A" />
+    <radialGradient id="bellGloss" cx="34%" cy="28%" r="68%">
+      <stop offset="0%" stop-color="#FFF9C4" />
+      <stop offset="32%" stop-color="#FFD84D" />
+      <stop offset="72%" stop-color="#F5A300" />
+      <stop offset="100%" stop-color="#C96D00" />
+    </radialGradient>
+    <linearGradient id="bellRimG" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#D97706" />
+      <stop offset="30%" stop-color="#FFE066" />
+      <stop offset="65%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
     </linearGradient>
-    <linearGradient id="bellBody" x1="20%" y1="10%" x2="85%" y2="95%">
-      <stop offset="0%" stop-color="#FFD84D" />
-      <stop offset="55%" stop-color="#FFB800" />
-      <stop offset="100%" stop-color="#F29100" />
-    </linearGradient>
-    <linearGradient id="bellRim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#F29100" />
-      <stop offset="50%" stop-color="#FFC82C" />
-      <stop offset="100%" stop-color="#E67E00" />
+    <radialGradient id="clapperG" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFF3B0" />
+      <stop offset="55%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#B45309" />
+    </radialGradient>
+    <linearGradient id="armG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE27A" />
+      <stop offset="100%" stop-color="#E58A00" />
     </linearGradient>
   </defs>
 
-  <!-- Rounded squircle badge -->
-  <rect x="6" y="6" width="116" height="116" rx="32" fill="url(#belloBg)" stroke="#FFD15C" stroke-width="3" />
+  <!-- Soft shadow beneath bell -->
+  <ellipse cx="64" cy="116" rx="34" ry="6" fill="#0F172A" opacity="0.12" />
 
-  <!-- Subtle sparkles -->
-  <path d="M26 30 L28.5 23 L31 30 L38 32.5 L31 35 L28.5 42 L26 35 L19 32.5 Z" fill="#2563EB" opacity="0.85" />
-  <circle cx="101" cy="34" r="4" fill="#FF6B6B" opacity="0.9" />
-  <circle cx="98" cy="23" r="2.2" fill="#2563EB" opacity="0.7" />
+  <!-- Top hanging loop -->
+  <path d="M55 24 C55 12 73 12 73 24" fill="none" stroke="url(#bellRimG)" stroke-width="6.5" stroke-linecap="round" />
 
-  <!-- Top bell ring -->
-  <circle cx="64" cy="25" r="7.5" fill="none" stroke="#D97706" stroke-width="5" />
+  <!-- Cute raised arms -->
+  <path d="M30 68 C16 67 10 58 13 49 C15 44 21 45 21 51 C21 55 25 58 32 58" fill="url(#armG)" stroke="#C26A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M98 68 C112 67 118 58 115 49 C113 44 107 45 107 51 C107 55 103 58 96 58" fill="url(#armG)" stroke="#C26A00" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
 
-  <!-- Bell clapper (bottom) -->
-  <circle cx="64" cy="96" r="10" fill="#D97706" />
-  <circle cx="61.5" cy="93.5" r="3" fill="#FDE68A" opacity="0.75" />
+  <!-- Under-bell dark hollow & clapper -->
+  <ellipse cx="64" cy="96" rx="34" ry="9" fill="#92400E" />
+  <circle cx="64" cy="101" r="11.5" fill="url(#clapperG)" stroke="#B45309" stroke-width="2.2" />
+  <circle cx="60.5" cy="97.5" r="3" fill="#FFFBEB" opacity="0.85" />
 
-  <!-- Bell dome -->
-  <path d="M64 29 C44 29 33 43 32 64 C31 74 26 81 22 86 C20 88.5 21.8 92 25 92 L103 92 C106.2 92 108 88.5 106 86 C102 81 97 74 96 64 C95 43 84 29 64 29 Z" fill="url(#bellBody)" stroke="#C26D00" stroke-width="3.2" stroke-linejoin="round" />
+  <!-- Main glossy golden bell dome -->
+  <path d="M64 21 C41 21 30 37 29 61 C28.5 73 23 82 18 89 C16 92 18.5 96 23 97.5 C36 101.5 92 101.5 105 97.5 C109.5 96 112 92 110 89 C105 82 99.5 73 99 61 C98 37 87 21 64 21 Z" fill="url(#bellGloss)" stroke="#C26A00" stroke-width="2.8" stroke-linejoin="round" />
 
-  <!-- Gloss highlight -->
-  <path d="M44 43 C40 49 38.5 57 38 65" fill="none" stroke="#FFF9DB" stroke-width="5" stroke-linecap="round" opacity="0.75" />
+  <!-- Curved specular highlights -->
+  <path d="M44 34 C37 42 35 53 34.5 64" fill="none" stroke="#FFFDE7" stroke-width="6" stroke-linecap="round" opacity="0.72" />
+  <circle cx="46" cy="29" r="3" fill="#FFFFFF" opacity="0.8" />
+  <path d="M26 91 C44 96 84 96 102 91" fill="none" stroke="#FEF08A" stroke-width="3.2" stroke-linecap="round" opacity="0.65" />
 
-  <!-- Bottom rim band -->
-  <rect x="23" y="83" width="82" height="9" rx="4.5" fill="url(#bellRim)" stroke="#C26D00" stroke-width="2.5" />
+  <!-- Eyebrows -->
+  <path d="M44 48 Q50 43 56 47" fill="none" stroke="#6B3A0E" stroke-width="3" stroke-linecap="round" />
+  <path d="M72 47 Q78 43 84 48" fill="none" stroke="#6B3A0E" stroke-width="3" stroke-linecap="round" />
 
-  <!-- Cute smiling face -->
-  <!-- Eyes -->
-  <circle cx="51" cy="60" r="4.8" fill="#1E293B" />
-  <circle cx="49.5" cy="58.4" r="1.7" fill="#FFFFFF" />
-  <circle cx="77" cy="60" r="4.8" fill="#1E293B" />
-  <circle cx="75.5" cy="58.4" r="1.7" fill="#FFFFFF" />
+  <!-- Big sparkling eyes -->
+  <ellipse cx="51" cy="59" rx="6.2" ry="7.6" fill="#2D180A" />
+  <circle cx="48.8" cy="56" r="2.6" fill="#FFFFFF" />
+  <circle cx="53.2" cy="62.2" r="1.2" fill="#FFFFFF" opacity="0.8" />
+
+  <ellipse cx="77" cy="59" rx="6.2" ry="7.6" fill="#2D180A" />
+  <circle cx="74.8" cy="56" r="2.6" fill="#FFFFFF" />
+  <circle cx="79.2" cy="62.2" r="1.2" fill="#FFFFFF" opacity="0.8" />
 
   <!-- Rosy cheeks -->
-  <ellipse cx="42" cy="67.5" rx="5.5" ry="3.2" fill="#FF7A7A" opacity="0.6" />
-  <ellipse cx="86" cy="67.5" rx="5.5" ry="3.2" fill="#FF7A7A" opacity="0.6" />
+  <ellipse cx="40.5" cy="68.5" rx="5.8" ry="3.4" fill="#FF708D" opacity="0.58" />
+  <ellipse cx="87.5" cy="68.5" rx="5.8" ry="3.4" fill="#FF708D" opacity="0.58" />
 
-  <!-- Happy smile -->
-  <path d="M55 68.5 Q64 77.5 73 68.5" fill="none" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" />
+  <!-- Joyful open smile with tongue -->
+  <path d="M53.5 69.5 Q64 72 74.5 69.5 C74 79 69.5 83.5 64 83.5 C58.5 83.5 54 79 53.5 69.5 Z" fill="#5A1E0C" stroke="#3B1406" stroke-width="1.6" stroke-linejoin="round" />
+  <path d="M58.5 79.5 Q64 75.5 69.5 79.5 Q64 83 58.5 79.5 Z" fill="#FB7185" />
 </svg>
