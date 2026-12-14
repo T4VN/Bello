@@ -1,0 +1,89 @@
+{
+  "version": "0.1.0",
+  "templates": [
+    {
+      "id": "gift-box",
+      "file": "gift-box.html",
+      "status": "ready",
+      "icon": "gift-box",
+      "name": {
+        "vi": "Hộp Quà Bí Mật",
+        "en": "Mystery Gift Box"
+      },
+      "description": {
+        "vi": "Chọn hộp quà mở câu hỏi, ẩn chứa phần thưởng bất ngờ như nhân đôi điểm.",
+        "en": "Open colorful gift boxes to reveal questions and surprise Double Points bonuses."
+      }
+    },
+    {
+      "id": "challenge-wheel",
+      "file": "challenge-wheel.html",
+      "status": "planned",
+      "icon": "challenge-wheel",
+      "name": {
+        "vi": "Vòng Quay Thử Thách",
+        "en": "Challenge Wheel"
+      },
+      "description": {
+        "vi": "Quay vòng đa màu sắc theo 3 cấp độ: Khởi động, Chinh phục và Thử thách.",
+        "en": "Spin a vibrant multi-level wheel with Warm-up, Conquest, and Challenge tiers."
+      }
+    },
+    {
+      "id": "lucky-slot",
+      "file": "lucky-slot.html",
+      "status": "planned",
+      "icon": "lucky-slot",
+      "name": {
+        "vi": "Máy Quay Số May Mắn",
+        "en": "Lucky Number Slot"
+      },
+      "description": {
+        "vi": "Ba ô số quay hồi hộp chọn ngẫu nhiên câu hỏi, không lặp lại.",
+        "en": "Three spinning reels randomly pick a non-repeating question from your bank."
+      }
+    },
+    {
+      "id": "claw-machine",
+      "file": "claw-machine.html",
+      "status": "planned",
+      "icon": "claw-machine",
+      "name": {
+        "vi": "Máy Gắp Thú Kiến Thức",
+        "en": "Knowledge Claw Machine"
+      },
+      "description": {
+        "vi": "Điều khiển cần gắp thú bông đáng yêu để mở câu hỏi và thu thập bộ sưu tập.",
+        "en": "Steer the claw to grab cute plushies and answer questions to collect them."
+      }
+    },
+    {
+      "id": "lottery-ball",
+      "file": "lottery-ball.html",
+      "status": "planned",
+      "icon": "lottery-ball",
+      "name": {
+        "vi": "Lồng Cầu Bốc Thăm",
+        "en": "Lottery Ball Draw"
+      },
+      "description": {
+        "vi": "Lồng cầu trong suốt bốc thăm câu hỏi kết hợp gọi tên học sinh ngẫu nhiên.",
+        "en": "Draw numbered knowledge balls and randomly pick student names from your class."
+      }
+    },
+    {
+      "id": "review-site",
+      "file": "review-site.html",
+      "status": "planned",
+      "icon": "review-site",
+      "name": {
+        "vi": "Website Ôn Tập Tự Học",
+        "en": "Interactive Review Site"
+      },
+      "description": {
+        "vi": "Cho học sinh tự làm bài, xem giải thích chi tiết và tự chấm điểm.",
+        "en": "Self-paced review quiz with automatic scoring and detailed explanations."
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Bello mascot icon">
+  <defs>
+    <linearGradient id="belloBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7D6" />
+      <stop offset="100%" stop-color="#FFE38A" />
+    </linearGradient>
+    <linearGradient id="bellBody" x1="20%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FFD84D" />
+      <stop offset="55%" stop-color="#FFB800" />
+      <stop offset="100%" stop-color="#F29100" />
+    </linearGradient>
+    <linearGradient id="bellRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F29100" />
+      <stop offset="50%" stop-color="#FFC82C" />
+      <stop offset="100%" stop-color="#E67E00" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle badge -->
+  <rect x="6" y="6" width="116" height="116" rx="32" fill="url(#belloBg)" stroke="#FFD15C" stroke-width="3" />
+
+  <!-- Subtle sparkles -->
+  <path d="M26 30 L28.5 23 L31 30 L38 32.5 L31 35 L28.5 42 L26 35 L19 32.5 Z" fill="#2563EB" opacity="0.85" />
+  <circle cx="101" cy="34" r="4" fill="#FF6B6B" opacity="0.9" />
+  <circle cx="98" cy="23" r="2.2" fill="#2563EB" opacity="0.7" />
+
+  <!-- Top bell ring -->
+  <circle cx="64" cy="25" r="7.5" fill="none" stroke="#D97706" stroke-width="5" />
+
+  <!-- Bell clapper (bottom) -->
+  <circle cx="64" cy="96" r="10" fill="#D97706" />
+  <circle cx="61.5" cy="93.5" r="3" fill="#FDE68A" opacity="0.75" />
+
+  <!-- Bell dome -->
+  <path d="M64 29 C44 29 33 43 32 64 C31 74 26 81 22 86 C20 88.5 21.8 92 25 92 L103 92 C106.2 92 108 88.5 106 86 C102 81 97 74 96 64 C95 43 84 29 64 29 Z" fill="url(#bellBody)" stroke="#C26D00" stroke-width="3.2" stroke-linejoin="round" />
+
+  <!-- Gloss highlight -->
+  <path d="M44 43 C40 49 38.5 57 38 65" fill="none" stroke="#FFF9DB" stroke-width="5" stroke-linecap="round" opacity="0.75" />
+
+  <!-- Bottom rim band -->
+  <rect x="23" y="83" width="82" height="9" rx="4.5" fill="url(#bellRim)" stroke="#C26D00" stroke-width="2.5" />
+
+  <!-- Cute smiling face -->
+  <!-- Eyes -->
+  <circle cx="51" cy="60" r="4.8" fill="#1E293B" />
+  <circle cx="49.5" cy="58.4" r="1.7" fill="#FFFFFF" />
+  <circle cx="77" cy="60" r="4.8" fill="#1E293B" />
+  <circle cx="75.5" cy="58.4" r="1.7" fill="#FFFFFF" />
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="42" cy="67.5" rx="5.5" ry="3.2" fill="#FF7A7A" opacity="0.6" />
+  <ellipse cx="86" cy="67.5" rx="5.5" ry="3.2" fill="#FF7A7A" opacity="0.6" />
+
+  <!-- Happy smile -->
+  <path d="M55 68.5 Q64 77.5 73 68.5" fill="none" stroke="#1E293B" stroke-width="3.8" stroke-linecap="round" />
+</svg>

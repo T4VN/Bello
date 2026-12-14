@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Hộp Quà Bí Mật / Mystery Gift Box</title>
+  <style>
+    :root {
+      --gold: #ffb800;
+      --gold-soft: #fff7d6;
+      --blue: #2563eb;
+      --blue-deep: #1e3a8a;
+      --mint: #10b981;
+      --coral: #ef4444;
+      --purple: #7c3aed;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1d4ed8 0%, #0f172a 100%);
+      color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* 16:9 Classroom TV Stage */
+    .stage {
+      width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(155deg, #1e3a8a 0%, #1e40af 55%, #312e81 100%);
+      border: 4px solid rgba(255, 214, 102, 0.75);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: clamp(1rem, 1.8vw, 1.5rem);
+    }
+
+    .brand-bell {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .ctrl-btn svg,
+    .brand-bell svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .gift-icon-wrap svg {
+      width: clamp(44px, 5vw, 60px);
+      height: clamp(44px, 5vw, 60px);
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Team scoreboard */
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+
+    .team-pill.active {
+      border-color: var(--gold);
+      background: rgba(255, 184, 0, 0.22);
+      transform: scale(1.04);
+    }
+
+    .team-score {
+      background: var(--gold);
+      color: var(--ink);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* Gift box grid */
+    .boxes-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      align-content: center;
+    }
+
+    .gift-box {
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      border-radius: 22px;
+      padding: 18px;
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 130px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      transition: transform 180ms ease, opacity 180ms ease;
+    }
+
+    .gift-box:hover:not(:disabled) {
+      transform: translateY(-5px) scale(1.03);
+    }
+
+    .gift-box:disabled {
+      opacity: 0.35;
+      cursor: default;
+      filter: grayscale(0.6);
+    }
+
+    .gift-emoji { font-size: clamp(2.2rem, 3.6vw, 3.2rem); }
+
+    /* Question Modal inside 16:9 stage */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 20;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .q-card {
+      width: 100%;
+      max-width: 960px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 26px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: #eff6ff;
+      color: var(--blue);
+    }
+
+    .badge-bonus {
+      background: var(--gold-soft);
+      color: #b45309;
+    }
+
+    .timer-pill {
+      font-weight: 900;
+      font-size: 1.25rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: var(--coral);
+    }
+
+    .q-text {
+      font-size: clamp(1.35rem, 2.3vw, 1.95rem);
+      font-weight: 800;
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .opt-btn {
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: left;
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 150ms ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
+    .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
+
+    .opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fill-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    .fill-input {
+      flex: 1;
+      font-size: 1.3rem;
+      font-weight: 700;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 2.5px solid #cbd5e1;
+    }
+
+    .order-tray {
+      min-height: 54px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #f1f5f9;
+      border: 2px dashed #94a3b8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .order-chip {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .feedback-box {
+      display: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; color: #166534; }
+    .feedback-box.no { background: #fee2e2; color: #991b1b; }
+    .feedback-box.info { background: #eff6ff; color: #1e40af; }
+
+    .q-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-check { background: var(--blue); color: #fff; }
+    .btn-win { background: var(--mint); color: #fff; }
+    .btn-miss { background: var(--coral); color: #fff; }
+    .btn-close { background: #e2e8f0; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span id="stageTitle">Bello - Hộp Quà Bí Mật</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" id="btnHome" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnSound" aria-label="Toggle sound"></button>
+        <button type="button" class="ctrl-btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="boxes-grid" id="boxesGrid"></div>
+
+    <div class="modal-backdrop" id="qModal">
+      <div class="q-card">
+        <div class="q-meta">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge" id="qTypeBadge"></span>
+            <span class="badge badge-bonus" id="qBonusBadge" style="display:none;"></span>
+          </div>
+          <span class="timer-pill" id="qTimer">30s</span>
+        </div>
+
+        <h2 class="q-text" id="qText"></h2>
+        <div id="qBody"></div>
+        <div class="feedback-box" id="qFeedback"></div>
+        <div class="q-actions" id="qActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Injected by Bello Studio when exporting standalone offline .html
+    /*__BELLO_DATA__*/
+
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Hộp Quà Bí Mật - Bello Demo',
+        lang: 'vi',
+        seconds: 30,
+        teams: 2,
+        questions: [
+          {
+            type: 'mcq',
+            question: 'Thủ đô của Việt Nam là thành phố nào?',
+            options: ['Hà Nội', 'Đà Nẵng', 'Huế'],
+            answer: 'A',
+            explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.',
+            points: 10
+          },
+          {
+            type: 'mcq',
+            question: 'Chọn HAI số nguyên tố trong các số sau:',
+            options: ['2', '4', '5', '6', '9'],
+            answer: 'A, C',
+            explanation: '2 và 5 là các số nguyên tố.',
+            points: 20
+          },
+          {
+            type: 'tf',
+            question: 'Trái Đất quay quanh Mặt Trời.',
+            options: [],
+            answer: 'Đúng',
+            explanation: 'Chu kỳ quay là khoảng 365 ngày.',
+            points: 10
+          },
+          {
+            type: 'fill',
+            question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.',
+            options: [],
+            answer: '1945',
+            explanation: 'Ngày 2/9/1945 tại Quảng trường Ba Đình.',
+            points: 15
+          },
+          {
+            type: 'open',
+            question: 'Kể tên 3 việc làm giúp bảo vệ môi trường xanh - sạch - đẹp.',
+            options: [],
+            answer: 'Tắt điện khi ra ngoài; bỏ rác đúng nơi quy định; trồng cây xanh.',
+            explanation: 'Giáo viên chấm điểm trực tiếp cho học sinh.',
+            points: 20
+          },
+          {
+            type: 'order',
+            question: 'Sắp xếp vòng đời của bướm theo đúng thứ tự:',
+            options: ['Trứng', 'Sâu non', 'Nhộng', 'Bướm'],
+            answer: 'A, B, C, D',
+            explanation: 'Trứng → Sâu non → Nhộng → Bướm.',
+            points: 20
+          }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home',
+            team: 'Team',
+            wholeClass: 'Whole Class',
+            box: 'Gift',
+            check: 'Check Answer',
+            reveal: 'Show Sample Answer',
+            good: 'Great Answer (+pts)',
+            miss: 'Try Again (0 pts)',
+            close: 'Back to Boxes',
+            correct: 'Awesome! Correct answer!',
+            wrong: 'Not quite! Correct answer:',
+            timesUp: "Time's up!",
+            trueLabel: 'TRUE',
+            falseLabel: 'FALSE',
+            fillPh: 'Type your answer...',
+            orderHint: 'Click items below in the correct order:',
+            doubleBonus: 'DOUBLE POINTS (x2)!',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', open: 'Open-ended', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ',
+            team: 'Đội',
+            wholeClass: 'Cả lớp',
+            box: 'Hộp',
+            check: 'Kiểm tra đáp án',
+            reveal: 'Hiện đáp án gợi ý',
+            good: 'Trả lời tốt (+điểm)',
+            miss: 'Chưa đúng (0đ)',
+            close: 'Về bảng hộp quà',
+            correct: 'Tuyệt vời! Chính xác!',
+            wrong: 'Tiếc quá! Đáp án đúng là:',
+            timesUp: 'Hết giờ!',
+            trueLabel: 'ĐÚNG',
+            falseLabel: 'SAI',
+            fillPh: 'Nhập câu trả lời...',
+            orderHint: 'Bấm chọn các thẻ bên dưới theo đúng thứ tự:',
+            doubleBonus: 'NHÂN ĐÔI ĐIỂM (x2)!',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', open: 'Tự luận', order: 'Sắp xếp' }
+          };
+
+      const SVG_ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        gift: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="20" width="32" height="22" rx="4" fill="rgba(255,255,255,0.22)" stroke="#FFFFFF" stroke-width="2.6"/><rect x="5" y="14" width="38" height="7" rx="3" fill="#FFD84D" stroke="#FFFFFF" stroke-width="2.2"/><path d="M24 14v28" stroke="#FFD84D" stroke-width="4.5"/><path d="M24 14C24 9.5 19.5 6.5 16 8.8C13.8 10.2 14.8 14 18.5 14H24Z" fill="#FFD84D" stroke="#FFFFFF" stroke-width="2"/><path d="M24 14C24 9.5 28.5 6.5 32 8.8C34.2 10.2 33.2 14 29.5 14H24Z" fill="#FFD84D" stroke="#FFFFFF" stroke-width="2"/></svg>',
+        done: '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="rgba(255,255,255,0.2)" stroke="#FFFFFF" stroke-width="3"/><path d="M16 24.5l5.5 5.5L33 18.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      };
+
+      const BOX_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+      let soundOn = true;
+      let activeTeam = 0;
+      let scores = Array.from({ length: DATA.teams || 2 }, () => 0);
+      let opened = new Set();
+      let timerId = null;
+
+      // Offline synthesized sounds via Web Audio API
+      function playTone(freqs, dur = 0.14) {
+        if (!soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * dur);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * dur);
+            osc.stop(ctx.currentTime + (idx + 1) * dur);
+          });
+        } catch {}
+      }
+
+      function renderScoreboard() {
+        const el = document.getElementById('scoreboard');
+        el.innerHTML = '';
+        scores.forEach((sc, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'team-pill' + (idx === activeTeam ? ' active' : '');
+          const label = scores.length === 1 ? TXT.wholeClass : `${TXT.team} ${idx + 1}`;
+          btn.innerHTML = `<span>${label}</span><span class="team-score">${sc}</span>`;
+          btn.onclick = () => {
+            activeTeam = idx;
+            renderScoreboard();
+          };
+          el.appendChild(btn);
+        });
+      }
+
+      function renderBoxes() {
+        const grid = document.getElementById('boxesGrid');
+        grid.innerHTML = '';
+        DATA.questions.forEach((q, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'gift-box';
+          btn.style.background = BOX_COLORS[idx % BOX_COLORS.length];
+          btn.disabled = opened.has(idx);
+          btn.innerHTML = `<span class="gift-icon-wrap">${opened.has(idx) ? SVG_ICONS.done : SVG_ICONS.gift}</span><span>${TXT.box} ${idx + 1}</span>`;
+          btn.onclick = () => openQuestion(idx);
+          grid.appendChild(btn);
+        });
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        let left = DATA.seconds || 30;
+        const el = document.getElementById('qTimer');
+        el.textContent = `${left}s`;
+        timerId = setInterval(() => {
+          left--;
+          el.textContent = left > 0 ? `${left}s` : `${TXT.timesUp}`;
+          if (left <= 0) {
+            clearInterval(timerId);
+            playTone([280, 220], 0.2);
+          }
+        }, 1000);
+      }
+
+      function closeModal() {
+        clearInterval(timerId);
+        document.getElementById('qModal').classList.remove('open');
+        activeTeam = (activeTeam + 1) % scores.length;
+        renderScoreboard();
+        renderBoxes();
+      }
+
+      function openQuestion(index) {
+        opened.add(index);
+        playTone([523, 659], 0.1);
+
+        const q = DATA.questions[index];
+        const isDouble = index % 4 === 1;
+        const pts = (q.points || 10) * (isDouble ? 2 : 1);
+
+        document.getElementById('qTypeBadge').textContent = TXT.types[q.type] || TXT.types.mcq;
+        const bonusEl = document.getElementById('qBonusBadge');
+        bonusEl.style.display = isDouble ? 'inline-block' : 'none';
+        bonusEl.textContent = TXT.doubleBonus;
+
+        document.getElementById('qText').textContent = q.question;
+        const body = document.getElementById('qBody');
+        const feedback = document.getElementById('qFeedback');
+        const actions = document.getElementById('qActions');
+        body.innerHTML = '';
+        feedback.className = 'feedback-box';
+        feedback.textContent = '';
+        actions.innerHTML = '';
+
+        let finished = false;
+        function finish(isCorrect, customText) {
+          if (finished) return;
+          finished = true;
+          clearInterval(timerId);
+          if (isCorrect) {
+            scores[activeTeam] += pts;
+            renderScoreboard();
+            playTone([523, 659, 784], 0.12);
+            feedback.className = 'feedback-box show ok';
+            feedback.textContent = `${TXT.correct} (+${pts}) ${q.explanation ? '- ' + q.explanation : ''}`;
+          } else {
+            playTone([300, 240], 0.18);
+            feedback.className = 'feedback-box show no';
+            feedback.textContent = `${customText || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          }
+          actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnCloseModal">${TXT.close}</button>`;
+          document.getElementById('btnCloseModal').onclick = closeModal;
+        }
+
+        if (q.type === 'mcq') {
+          const expected = String(q.answer || '')
+            .toUpperCase()
+            .split(/[,;\s]+/)
+            .filter(Boolean);
+          const multi = expected.length > 1;
+          const selected = new Set();
+
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+
+          (q.options || []).forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt}</span>`;
+            btn.onclick = () => {
+              if (finished) return;
+              if (!multi) {
+                const ok = expected.includes(letter);
+                btn.classList.add(ok ? 'correct' : 'wrong');
+                finish(ok);
+              } else {
+                if (selected.has(letter)) selected.delete(letter);
+                else selected.add(letter);
+                btn.classList.toggle('selected', selected.has(letter));
+              }
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckMcq">${TXT.check}</button>`;
+            document.getElementById('btnCheckMcq').onclick = () => {
+              const picked = Array.from(selected).sort().join(',');
+              const target = [...expected].sort().join(',');
+              finish(picked === target);
+            };
+          }
+        } else if (q.type === 'tf') {
+          const ansNorm = String(q.answer || '').toLowerCase().trim();
+          const isTrueAns = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(ansNorm);
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+
+          [
+            { label: `✓ ${TXT.trueLabel}`, val: true },
+            { label: `✗ ${TXT.falseLabel}`, val: false }
+          ].forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.style.justifyContent = 'center';
+            btn.textContent = item.label;
+            btn.onclick = () => {
+              if (finished) return;
+              const ok = item.val === isTrueAns;
+              btn.classList.add(ok ? 'correct' : 'wrong');
+              finish(ok);
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        } else if (q.type === 'fill') {
+          body.innerHTML = `<div class="fill-box"><input id="fillInput" class="fill-input" placeholder="${TXT.fillPh}" /></div>`;
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckFill">${TXT.check}</button>`;
+          document.getElementById('btnCheckFill').onclick = () => {
+            const val = (document.getElementById('fillInput').value || '').trim().toLowerCase();
+            const accepted = String(q.answer || '')
+              .split('/')
+              .map((s) => s.trim().toLowerCase())
+              .filter(Boolean);
+            finish(accepted.includes(val));
+          };
+        } else if (q.type === 'open') {
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnRevealOpen">${TXT.reveal}</button>`;
+          document.getElementById('btnRevealOpen').onclick = () => {
+            feedback.className = 'feedback-box show info';
+            feedback.textContent = q.answer || q.explanation || '-';
+            actions.innerHTML = `
+              <button type="button" class="action-btn btn-win" id="btnAwardOpen">${TXT.good}</button>
+              <button type="button" class="action-btn btn-miss" id="btnMissOpen">${TXT.miss}</button>
+            `;
+            document.getElementById('btnAwardOpen').onclick = () => finish(true);
+            document.getElementById('btnMissOpen').onclick = () => finish(false, q.answer);
+          };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])];
+          const shuffled = [...correctSeq].sort(() => Math.random() - 0.5);
+          const chosen = [];
+
+          body.innerHTML = `<p style="margin:0 0 8px; color:var(--muted); font-weight:700;">${TXT.orderHint}</p>
+            <div class="order-tray" id="orderTray"></div>
+            <div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+
+          function drawOrder() {
+            const tray = document.getElementById('orderTray');
+            const pool = document.getElementById('orderPool');
+            tray.innerHTML = '';
+            pool.innerHTML = '';
+
+            chosen.forEach((item, i) => {
+              const chip = document.createElement('span');
+              chip.className = 'order-chip';
+              chip.textContent = `${i + 1}. ${item}`;
+              chip.onclick = () => {
+                if (finished) return;
+                chosen.splice(i, 1);
+                drawOrder();
+              };
+              tray.appendChild(chip);
+            });
+
+            shuffled.forEach((item) => {
+              if (chosen.includes(item)) return;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'opt-btn';
+              btn.textContent = item;
+              btn.onclick = () => {
+                if (finished) return;
+                chosen.push(item);
+                drawOrder();
+              };
+              pool.appendChild(btn);
+            });
+          }
+
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckOrder">${TXT.check}</button>`;
+          document.getElementById('btnCheckOrder').onclick = () => {
+            const ok = chosen.length === correctSeq.length && chosen.every((v, i) => v === correctSeq[i]);
+            finish(ok, `${TXT.wrong} ${correctSeq.join(' → ')}`);
+          };
+        }
+
+        document.getElementById('qModal').classList.add('open');
+        startTimer();
+      }
+
+      // Init stage
+      document.getElementById('stageTitle').textContent = DATA.title;
+      const lblHome = document.getElementById('lblHome');
+      if (lblHome) lblHome.textContent = TXT.home;
+      const btnSound = document.getElementById('btnSound');
+      btnSound.innerHTML = SVG_ICONS.soundOn;
+      btnSound.onclick = function () {
+        soundOn = !soundOn;
+        this.innerHTML = soundOn ? SVG_ICONS.soundOn : SVG_ICONS.soundOff;
+      };
+      document.getElementById('btnReset').onclick = function () {
+        opened.clear();
+        scores = scores.map(() => 0);
+        activeTeam = 0;
+        renderScoreboard();
+        renderBoxes();
+      };
+      document.getElementById('btnFullscreen').onclick = function () {
+        if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+
+      renderScoreboard();
+      renderBoxes();
+    })();
+  </script>
+</body>
+</html>
