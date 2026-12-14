@@ -18,7 +18,7 @@
     {
       "id": "challenge-wheel",
       "file": "challenge-wheel.html",
-      "status": "planned",
+      "status": "ready",
       "icon": "challenge-wheel",
       "name": {
         "vi": "Vòng Quay Thử Thách",
@@ -32,7 +32,7 @@
     {
       "id": "lucky-slot",
       "file": "lucky-slot.html",
-      "status": "planned",
+      "status": "ready",
       "icon": "lucky-slot",
       "name": {
         "vi": "Máy Quay Số May Mắn",
@@ -46,7 +46,7 @@
     {
       "id": "claw-machine",
       "file": "claw-machine.html",
-      "status": "planned",
+      "status": "ready",
       "icon": "claw-machine",
       "name": {
         "vi": "Máy Gắp Thú Kiến Thức",
@@ -60,7 +60,7 @@
     {
       "id": "lottery-ball",
       "file": "lottery-ball.html",
-      "status": "planned",
+      "status": "ready",
       "icon": "lottery-ball",
       "name": {
         "vi": "Lồng Cầu Bốc Thăm",
@@ -74,7 +74,7 @@
     {
       "id": "review-site",
       "file": "review-site.html",
-      "status": "planned",
+      "status": "ready",
       "icon": "review-site",
       "name": {
         "vi": "Website Ôn Tập Tự Học",

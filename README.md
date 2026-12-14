@@ -43,7 +43,7 @@ Each standalone template in `templates/` contains the injection marker `/*__BELL
 
 ```js
 window.BELLO_GAME_DATA = {
-  title: "General Knowledge Review - Grade 5",
+  title: "General Knowledge Review",
   lang: "en", // "vi" | "en"
   seconds: 30,
   teams: 2,

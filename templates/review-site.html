@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Website Ôn Tập Tự Học / Interactive Review</title>
+  <style>
+    :root { --gold: #ffb800; --gold-soft: #fff7d6; --blue: #2563eb; --mint: #10b981; --coral: #ef4444; --ink: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #fffdf7; color: var(--ink);
+      display: flex; flex-direction: column;
+    }
+    .topbar {
+      background: #ffffff; border-bottom: 1.5px solid #e2e8f0; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.15rem; }
+    .brand-bell { width: 38px; height: 38px; border-radius: 12px; background: var(--gold-soft); display: flex; align-items: center; justify-content: center; }
+    .brand-bell svg, .ctrl-btn svg { width: 18px; height: 18px; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1.5px solid #cbd5e1; background: #fff; color: var(--ink);
+      font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+    }
+    .wrap { width: min(100%, 860px); margin: 32px auto; padding: 0 20px; flex: 1; }
+    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #ffb800); width: 0%; transition: width 250ms ease; }
+    .card {
+      background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 24px;
+      padding: 28px 32px; box-shadow: 0 12px 32px rgba(30,41,59,0.06);
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; font-weight: 800; color: var(--muted); }
+    .badge { padding: 5px 12px; border-radius: 999px; background: #eff6ff; color: var(--blue); font-size: 0.86rem; }
+    .q-title { font-size: clamp(1.25rem, 2.2vw, 1.7rem); font-weight: 800; margin: 0; line-height: 1.38; }
+    .options-grid { display: grid; gap: 12px; }
+    .opt-btn {
+      border: 2px solid #cbd5e1; background: #f8fafc; color: var(--ink); border-radius: 14px;
+      padding: 14px 18px; text-align: left; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
+    .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
+    .opt-letter { width: 32px; height: 32px; border-radius: 9px; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fill-input { width: 100%; font-size: 1.15rem; font-weight: 700; padding: 14px 16px; border-radius: 14px; border: 2px solid #cbd5e1; }
+    .order-tray { min-height: 50px; padding: 10px; border-radius: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; }
+    .order-chip { padding: 7px 13px; border-radius: 9px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }
+    .feedback { display: none; padding: 14px 18px; border-radius: 14px; font-weight: 700; }
+    .feedback.show { display: block; }
+    .feedback.ok { background: #dcfce7; color: #166534; }
+    .feedback.no { background: #fee2e2; color: #991b1b; }
+    .feedback.info { background: #eff6ff; color: #1e40af; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn { border: 0; border-radius: 999px; padding: 12px 24px; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .summary { text-align: center; padding: 24px 10px; }
+    .summary-score { font-size: 3.4rem; font-weight: 900; color: var(--blue); margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-bell">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <span id="stageTitle">Bello - Ôn Tập Tự Học</span>
+    </div>
+    <a class="ctrl-btn" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span id="lblHome">Trang chủ</span>
+    </a>
+  </header>
+
+  <main class="wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="card" id="quizCard"></div>
+  </main>
+
+  <script>
+    /*__BELLO_DATA__*/
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Ôn Tập Tự Học - Bello Demo',
+        lang: 'vi',
+        questions: [
+          { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.', points: 10 },
+          { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.', points: 10 },
+          { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.', points: 15 },
+          { type: 'open', question: 'Kể tên 3 việc làm giúp bảo vệ môi trường.', options: [], answer: 'Tắt điện khi ra ngoài; bỏ rác đúng nơi quy định; trồng cây xanh.', explanation: 'Tự đối chiếu với gợi ý.', points: 20 }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home', check: 'Check Answer', reveal: 'Show Sample Answer', next: 'Next Question ->', finish: 'View Result',
+            retry: 'Practice Again', correct: 'Correct!', wrong: 'Correct answer:', doneTitle: 'Review Completed!',
+            doneSub: (ok, total) => `You answered ${ok} / ${total} questions correctly.`,
+            trueLabel: 'TRUE', falseLabel: 'FALSE', fillPh: 'Type your answer...', orderHint: 'Click items in correct order:',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', open: 'Open-ended', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ', check: 'Kiểm tra đáp án', reveal: 'Xem đáp án gợi ý', next: 'Câu tiếp theo ->', finish: 'Xem kết quả',
+            retry: 'Làm lại bài ôn tập', correct: 'Chính xác!', wrong: 'Đáp án đúng:', doneTitle: 'Hoàn thành bài ôn tập!',
+            doneSub: (ok, total) => `Bạn trả lời đúng ${ok} / ${total} câu hỏi.`,
+            trueLabel: 'ĐÚNG', falseLabel: 'SAI', fillPh: 'Nhập câu trả lời...', orderHint: 'Bấm chọn các thẻ theo đúng thứ tự:',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', open: 'Tự luận', order: 'Sắp xếp' }
+          };
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+
+      let idx = 0, correctCount = 0;
+
+      function renderQuestion() {
+        const total = DATA.questions.length;
+        document.getElementById('progressFill').style.width = `${(idx / Math.max(1, total)) * 100}%`;
+        const card = document.getElementById('quizCard');
+
+        if (idx >= total) {
+          document.getElementById('progressFill').style.width = '100%';
+          card.innerHTML = `<div class="summary"><h2>${TXT.doneTitle}</h2><div class="summary-score">${correctCount} / ${total}</div><p style="color:var(--muted); font-weight:600;">${TXT.doneSub(correctCount, total)}</p><button type="button" class="btn btn-gold" id="btnRetry">${TXT.retry}</button></div>`;
+          document.getElementById('btnRetry').onclick = () => { idx = 0; correctCount = 0; renderQuestion(); };
+          return;
+        }
+
+        const q = DATA.questions[idx];
+        card.innerHTML = `
+          <div class="meta-row">
+            <span class="badge">${TXT.types[q.type] || TXT.types.mcq}</span>
+            <span>${idx + 1} / ${total}</span>
+          </div>
+          <h2 class="q-title">${q.question}</h2>
+          <div id="qBody"></div>
+          <div class="feedback" id="qFeedback"></div>
+          <div class="actions" id="qActions"></div>
+        `;
+
+        const body = document.getElementById('qBody'), feedback = document.getElementById('qFeedback'), actions = document.getElementById('qActions');
+        let answered = false;
+
+        function mark(isOk, customMsg) {
+          if (answered) return;
+          answered = true;
+          if (isOk) {
+            correctCount++;
+            feedback.className = 'feedback show ok';
+            feedback.textContent = `${TXT.correct} ${q.explanation ? '- ' + q.explanation : ''}`;
+          } else {
+            feedback.className = 'feedback show no';
+            feedback.textContent = `${customMsg || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          }
+          actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnNext">${idx + 1 < total ? TXT.next : TXT.finish}</button>`;
+          document.getElementById('btnNext').onclick = () => { idx++; renderQuestion(); };
+        }
+
+        if (q.type === 'mcq') {
+          const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const multi = expected.length > 1, selected = new Set();
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          (q.options || []).forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt}</span>`;
+            btn.onclick = () => {
+              if (answered) return;
+              if (!multi) { const ok = expected.includes(letter); btn.classList.add(ok ? 'correct' : 'wrong'); mark(ok); }
+              else { if (selected.has(letter)) selected.delete(letter); else selected.add(letter); btn.classList.toggle('selected', selected.has(letter)); }
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnCheck">${TXT.check}</button>`;
+            document.getElementById('btnCheck').onclick = () => mark(Array.from(selected).sort().join(',') === [...expected].sort().join(','));
+          }
+        } else if (q.type === 'tf') {
+          const isTrueAns = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          [{ label: `✓ ${TXT.trueLabel}`, val: true }, { label: `✗ ${TXT.falseLabel}`, val: false }].forEach((item) => {
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = item.label;
+            btn.onclick = () => { if (answered) return; const ok = item.val === isTrueAns; btn.classList.add(ok ? 'correct' : 'wrong'); mark(ok); };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        } else if (q.type === 'fill') {
+          body.innerHTML = `<input id="fillInput" class="fill-input" placeholder="${TXT.fillPh}" />`;
+          actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnCheck">${TXT.check}</button>`;
+          document.getElementById('btnCheck').onclick = () => {
+            const val = (document.getElementById('fillInput').value || '').trim().toLowerCase();
+            mark(String(q.answer || '').split('/').map((s) => s.trim().toLowerCase()).includes(val));
+          };
+        } else if (q.type === 'open') {
+          actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnReveal">${TXT.reveal}</button>`;
+          document.getElementById('btnReveal').onclick = () => {
+            answered = true;
+            correctCount++;
+            feedback.className = 'feedback show info';
+            feedback.textContent = q.answer || q.explanation || '-';
+            actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnNext">${idx + 1 < total ? TXT.next : TXT.finish}</button>`;
+            document.getElementById('btnNext').onclick = () => { idx++; renderQuestion(); };
+          };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])], shuffled = [...correctSeq].sort(() => Math.random() - 0.5), chosen = [];
+          body.innerHTML = `<p style="margin:0 0 8px; color:var(--muted); font-weight:700;">${TXT.orderHint}</p><div class="order-tray" id="orderTray"></div><div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+          function drawOrder() {
+            const tray = document.getElementById('orderTray'), pool = document.getElementById('orderPool');
+            tray.innerHTML = ''; pool.innerHTML = '';
+            chosen.forEach((item, i) => { const chip = document.createElement('span'); chip.className = 'order-chip'; chip.textContent = `${i + 1}. ${item}`; chip.onclick = () => { if (answered) return; chosen.splice(i, 1); drawOrder(); }; tray.appendChild(chip); });
+            shuffled.forEach((item) => { if (chosen.includes(item)) return; const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = item; btn.onclick = () => { if (answered) return; chosen.push(item); drawOrder(); }; pool.appendChild(btn); });
+          }
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="btn btn-primary" id="btnCheck">${TXT.check}</button>`;
+          document.getElementById('btnCheck').onclick = () => mark(chosen.length === correctSeq.length && chosen.every((v, i) => v === correctSeq[i]), `${TXT.wrong} ${correctSeq.join(' -> ')}`);
+        }
+      }
+
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>

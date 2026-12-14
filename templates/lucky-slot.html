@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Máy Quay Số May Mắn / Lucky Number Slot</title>
+  <style>
+    :root { --gold: #ffb800; --gold-soft: #fff7d6; --blue: #2563eb; --mint: #10b981; --coral: #ef4444; --surface: #ffffff; --ink: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%); color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .stage {
+      width: min(100%, 1280px); aspect-ratio: 16 / 9;
+      background: linear-gradient(155deg, #1e3a8a 0%, #1d4ed8 50%, #0f172a 100%);
+      border: 4px solid rgba(255, 214, 102, 0.8); border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5); padding: 18px 24px;
+      display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: clamp(1rem, 1.8vw, 1.45rem); }
+    .brand-bell { width: 40px; height: 40px; border-radius: 12px; background: var(--gold-soft); display: flex; align-items: center; justify-content: center; }
+    .brand-bell svg, .ctrl-btn svg { width: 20px; height: 20px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12);
+      color: #fff; font-weight: 700; padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 0.9rem;
+    }
+    .scoreboard { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .team-pill {
+      display: flex; align-items: center; gap: 10px; padding: 7px 16px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); border: 2px solid transparent; cursor: pointer; font-weight: 800; color: #fff;
+    }
+    .team-pill.active { border-color: var(--gold); background: rgba(255, 184, 0, 0.22); }
+    .team-score { background: var(--gold); color: var(--ink); padding: 2px 10px; border-radius: 999px; }
+
+    .slot-stage {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    }
+    .slot-cabinet {
+      background: linear-gradient(180deg, #ffb800 0%, #d97706 100%);
+      padding: 20px 26px; border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.4), inset 0 4px 10px rgba(255,255,255,0.45);
+      display: flex; gap: 18px; align-items: center;
+    }
+    .reel {
+      width: clamp(96px, 12vw, 150px);
+      height: clamp(120px, 15vw, 180px);
+      background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 25%, #ffffff 75%, #e2e8f0 100%);
+      border-radius: 18px; border: 4px solid #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: clamp(3rem, 5.5vw, 5rem); font-weight: 900; color: #1e3a8a;
+      box-shadow: inset 0 8px 16px rgba(0,0,0,0.18);
+    }
+    .spin-btn {
+      border: 0; background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%); color: #fff;
+      font-weight: 900; font-size: clamp(1.2rem, 2vw, 1.55rem); padding: 16px 42px;
+      border-radius: 999px; cursor: pointer; box-shadow: 0 10px 28px rgba(239,68,68,0.45);
+    }
+    .spin-btn:hover:not(:disabled) { transform: scale(1.04); }
+    .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .remain-text { font-weight: 700; opacity: 0.9; font-size: 1.05rem; }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.86); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 20; }
+    .modal-backdrop.open { display: flex; }
+    .q-card { width: 100%; max-width: 960px; max-height: 100%; overflow-y: auto; background: #fff; color: var(--ink); border-radius: 24px; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
+    .q-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.92rem; background: #eff6ff; color: var(--blue); }
+    .timer-pill { font-weight: 900; font-size: 1.2rem; padding: 6px 16px; border-radius: 999px; background: #fee2e2; color: var(--coral); }
+    .q-text { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 800; line-height: 1.35; margin: 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .opt-btn { border: 2.5px solid #cbd5e1; background: #f8fafc; color: var(--ink); border-radius: 16px; padding: 15px 18px; text-align: left; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
+    .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
+    .opt-letter { width: 34px; height: 34px; border-radius: 10px; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fill-input { width: 100%; font-size: 1.25rem; font-weight: 700; padding: 14px 18px; border-radius: 14px; border: 2.5px solid #cbd5e1; }
+    .order-tray { min-height: 52px; padding: 10px; border-radius: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; }
+    .order-chip { padding: 8px 14px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }
+    .feedback-box { display: none; padding: 14px 18px; border-radius: 14px; font-size: 1.05rem; font-weight: 700; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; color: #166534; }
+    .feedback-box.no { background: #fee2e2; color: #991b1b; }
+    .feedback-box.info { background: #eff6ff; color: #1e40af; }
+    .q-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .action-btn { border: 0; border-radius: 999px; padding: 12px 22px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-check { background: var(--blue); color: #fff; }
+    .btn-win { background: var(--mint); color: #fff; }
+    .btn-miss { background: var(--coral); color: #fff; }
+    .btn-close { background: #e2e8f0; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span id="stageTitle">Bello - Máy Quay Số May Mắn</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" id="btnHome" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnSound" aria-label="Toggle sound"></button>
+        <button type="button" class="ctrl-btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="slot-stage">
+      <div class="slot-cabinet">
+        <div class="reel" id="reel1">0</div>
+        <div class="reel" id="reel2">0</div>
+        <div class="reel" id="reel3">0</div>
+      </div>
+      <button type="button" class="spin-btn" id="btnSpin"></button>
+      <div class="remain-text" id="remainText"></div>
+    </div>
+
+    <div class="modal-backdrop" id="qModal">
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="badge" id="qTypeBadge"></span>
+          <span class="timer-pill" id="qTimer">30s</span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div id="qBody"></div>
+        <div class="feedback-box" id="qFeedback"></div>
+        <div class="q-actions" id="qActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*__BELLO_DATA__*/
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Máy Quay Số May Mắn - Bello Demo',
+        lang: 'vi',
+        seconds: 30,
+        teams: 2,
+        questions: [
+          { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.', points: 10 },
+          { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.', points: 10 },
+          { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.', points: 15 },
+          { type: 'open', question: 'Kể tên 3 việc làm giúp bảo vệ môi trường.', options: [], answer: 'Tắt điện khi ra ngoài; bỏ rác đúng quy định; trồng cây xanh.', explanation: 'Giáo viên chấm điểm trực tiếp.', points: 20 }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home', team: 'Team', wholeClass: 'Whole Class', spin: 'PULL & SPIN', spinning: 'Spinning...', doneAll: 'Bank Completed!',
+            remain: (n, t) => `Remaining questions: ${n} / ${t}`,
+            check: 'Check Answer', reveal: 'Show Sample Answer', good: 'Great (+pts)', miss: 'Try Again (0 pts)',
+            close: 'Back to Machine', correct: 'Correct!', wrong: 'Correct answer:', timesUp: "Time's up!",
+            trueLabel: 'TRUE', falseLabel: 'FALSE', fillPh: 'Type answer...', orderHint: 'Click items in correct order:',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', open: 'Open-ended', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ', team: 'Đội', wholeClass: 'Cả lớp', spin: 'QUAY SỐ NGAY', spinning: 'Đang quay...', doneAll: 'Đã hết ngân hàng câu hỏi!',
+            remain: (n, t) => `Còn lại: ${n} / ${t} câu hỏi`,
+            check: 'Kiểm tra đáp án', reveal: 'Hiện đáp án gợi ý', good: 'Trả lời tốt (+điểm)', miss: 'Chưa đúng (0đ)',
+            close: 'Về máy quay số', correct: 'Chính xác!', wrong: 'Đáp án đúng là:', timesUp: 'Hết giờ!',
+            trueLabel: 'ĐÚNG', falseLabel: 'SAI', fillPh: 'Nhập câu trả lời...', orderHint: 'Bấm chọn các thẻ theo đúng thứ tự:',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', open: 'Tự luận', order: 'Sắp xếp' }
+          };
+
+      const SVG_ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      };
+
+      let soundOn = true, activeTeam = 0, spinning = false, timerId = null;
+      let scores = Array.from({ length: DATA.teams || 1 }, () => 0);
+      let remaining = DATA.questions.map((_, i) => i);
+
+      function playTone(freqs, dur = 0.1) {
+        if (!soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.value = f;
+            g.gain.setValueAtTime(0.12, ctx.currentTime + idx * dur);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * dur);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * dur); osc.stop(ctx.currentTime + (idx + 1) * dur);
+          });
+        } catch {}
+      }
+
+      function renderScoreboard() {
+        const el = document.getElementById('scoreboard');
+        el.innerHTML = '';
+        scores.forEach((sc, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'team-pill' + (idx === activeTeam ? ' active' : '');
+          btn.innerHTML = `<span>${scores.length === 1 ? TXT.wholeClass : TXT.team + ' ' + (idx + 1)}</span><span class="team-score">${sc}</span>`;
+          btn.onclick = () => { activeTeam = idx; renderScoreboard(); };
+          el.appendChild(btn);
+        });
+      }
+
+      function updateStatus() {
+        document.getElementById('remainText').textContent = TXT.remain(remaining.length, DATA.questions.length);
+        const btn = document.getElementById('btnSpin');
+        btn.disabled = spinning || remaining.length === 0;
+        btn.textContent = remaining.length === 0 ? TXT.doneAll : (spinning ? TXT.spinning : TXT.spin);
+      }
+
+      function spinSlot() {
+        if (spinning || remaining.length === 0) return;
+        spinning = true;
+        updateStatus();
+
+        const pickPos = Math.floor(Math.random() * remaining.length);
+        const qIdx = remaining.splice(pickPos, 1)[0];
+        const digits = String(qIdx + 1).padStart(3, '0').split('');
+        const r1 = document.getElementById('reel1');
+        const r2 = document.getElementById('reel2');
+        const r3 = document.getElementById('reel3');
+
+        let ticks = 0;
+        const iv = setInterval(() => {
+          ticks++;
+          if (ticks < 14) r1.textContent = Math.floor(Math.random() * 10);
+          else r1.textContent = digits[0];
+
+          if (ticks < 22) r2.textContent = Math.floor(Math.random() * 10);
+          else r2.textContent = digits[1];
+
+          if (ticks < 30) {
+            r3.textContent = Math.floor(Math.random() * 10);
+            if (ticks % 3 === 0) playTone([380 + ticks * 8], 0.05);
+          } else {
+            r3.textContent = digits[2];
+            clearInterval(iv);
+            playTone([523, 659, 784], 0.1);
+            spinning = false;
+            updateStatus();
+            setTimeout(() => openQuestion(qIdx), 450);
+          }
+        }, 65);
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        let left = DATA.seconds || 30;
+        const el = document.getElementById('qTimer');
+        el.textContent = `${left}s`;
+        timerId = setInterval(() => {
+          left--;
+          el.textContent = left > 0 ? `${left}s` : TXT.timesUp;
+          if (left <= 0) { clearInterval(timerId); playTone([280, 220], 0.2); }
+        }, 1000);
+      }
+
+      function closeModal() {
+        clearInterval(timerId);
+        document.getElementById('qModal').classList.remove('open');
+        activeTeam = (activeTeam + 1) % scores.length;
+        renderScoreboard();
+        updateStatus();
+      }
+
+      function openQuestion(index) {
+        const q = DATA.questions[index];
+        const pts = q.points || 10;
+        document.getElementById('qTypeBadge').textContent = `#${index + 1} · ${TXT.types[q.type] || TXT.types.mcq}`;
+        document.getElementById('qText').textContent = q.question;
+        const body = document.getElementById('qBody'), feedback = document.getElementById('qFeedback'), actions = document.getElementById('qActions');
+        body.innerHTML = ''; feedback.className = 'feedback-box'; feedback.textContent = ''; actions.innerHTML = '';
+
+        let finished = false;
+        function finish(isCorrect, customText) {
+          if (finished) return;
+          finished = true; clearInterval(timerId);
+          if (isCorrect) {
+            scores[activeTeam] += pts; renderScoreboard(); playTone([523, 659, 784], 0.12);
+            feedback.className = 'feedback-box show ok';
+            feedback.textContent = `${TXT.correct} (+${pts}) ${q.explanation ? '- ' + q.explanation : ''}`;
+          } else {
+            playTone([300, 240], 0.18);
+            feedback.className = 'feedback-box show no';
+            feedback.textContent = `${customText || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          }
+          actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnCloseModal">${TXT.close}</button>`;
+          document.getElementById('btnCloseModal').onclick = closeModal;
+        }
+
+        if (q.type === 'mcq') {
+          const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const multi = expected.length > 1, selected = new Set();
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          (q.options || []).forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt}</span>`;
+            btn.onclick = () => {
+              if (finished) return;
+              if (!multi) { const ok = expected.includes(letter); btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); }
+              else { if (selected.has(letter)) selected.delete(letter); else selected.add(letter); btn.classList.toggle('selected', selected.has(letter)); }
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckMcq">${TXT.check}</button>`;
+            document.getElementById('btnCheckMcq').onclick = () => finish(Array.from(selected).sort().join(',') === [...expected].sort().join(','));
+          }
+        } else if (q.type === 'tf') {
+          const isTrueAns = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          [{ label: `✓ ${TXT.trueLabel}`, val: true }, { label: `✗ ${TXT.falseLabel}`, val: false }].forEach((item) => {
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.style.justifyContent = 'center'; btn.textContent = item.label;
+            btn.onclick = () => { if (finished) return; const ok = item.val === isTrueAns; btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        } else if (q.type === 'fill') {
+          body.innerHTML = `<input id="fillInput" class="fill-input" placeholder="${TXT.fillPh}" />`;
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckFill">${TXT.check}</button>`;
+          document.getElementById('btnCheckFill').onclick = () => {
+            const val = (document.getElementById('fillInput').value || '').trim().toLowerCase();
+            finish(String(q.answer || '').split('/').map((s) => s.trim().toLowerCase()).includes(val));
+          };
+        } else if (q.type === 'open') {
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnRevealOpen">${TXT.reveal}</button>`;
+          document.getElementById('btnRevealOpen').onclick = () => {
+            feedback.className = 'feedback-box show info'; feedback.textContent = q.answer || q.explanation || '-';
+            actions.innerHTML = `<button type="button" class="action-btn btn-win" id="btnAwardOpen">${TXT.good}</button><button type="button" class="action-btn btn-miss" id="btnMissOpen">${TXT.miss}</button>`;
+            document.getElementById('btnAwardOpen').onclick = () => finish(true);
+            document.getElementById('btnMissOpen').onclick = () => finish(false, q.answer);
+          };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])], shuffled = [...correctSeq].sort(() => Math.random() - 0.5), chosen = [];
+          body.innerHTML = `<p style="margin:0 0 8px; color:var(--muted); font-weight:700;">${TXT.orderHint}</p><div class="order-tray" id="orderTray"></div><div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+          function drawOrder() {
+            const tray = document.getElementById('orderTray'), pool = document.getElementById('orderPool');
+            tray.innerHTML = ''; pool.innerHTML = '';
+            chosen.forEach((item, i) => { const chip = document.createElement('span'); chip.className = 'order-chip'; chip.textContent = `${i + 1}. ${item}`; chip.onclick = () => { if (finished) return; chosen.splice(i, 1); drawOrder(); }; tray.appendChild(chip); });
+            shuffled.forEach((item) => { if (chosen.includes(item)) return; const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = item; btn.onclick = () => { if (finished) return; chosen.push(item); drawOrder(); }; pool.appendChild(btn); });
+          }
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckOrder">${TXT.check}</button>`;
+          document.getElementById('btnCheckOrder').onclick = () => finish(chosen.length === correctSeq.length && chosen.every((v, i) => v === correctSeq[i]), `${TXT.wrong} ${correctSeq.join(' -> ')}`);
+        }
+
+        document.getElementById('qModal').classList.add('open');
+        startTimer();
+      }
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+      const btnSound = document.getElementById('btnSound');
+      btnSound.innerHTML = SVG_ICONS.soundOn;
+      btnSound.onclick = function () { soundOn = !soundOn; this.innerHTML = soundOn ? SVG_ICONS.soundOn : SVG_ICONS.soundOff; };
+      document.getElementById('btnReset').onclick = () => { remaining = DATA.questions.map((_, i) => i); scores = scores.map(() => 0); activeTeam = 0; renderScoreboard(); updateStatus(); };
+      document.getElementById('btnFullscreen').onclick = () => { if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.(); else document.exitFullscreen?.(); };
+      document.getElementById('btnSpin').onclick = spinSlot;
+
+      renderScoreboard();
+      updateStatus();
+    })();
+  </script>
+</body>
+</html>

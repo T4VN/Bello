@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Máy Gắp Thú Kiến Thức / Knowledge Claw Machine</title>
+  <style>
+    :root { --gold: #ffb800; --gold-soft: #fff7d6; --blue: #2563eb; --mint: #10b981; --coral: #ef4444; --ink: #1e293b; --muted: #64748b; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #ec4899 0%, #312e81 100%); color: #fff;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .stage {
+      width: min(100%, 1280px); aspect-ratio: 16 / 9;
+      background: linear-gradient(160deg, #1e40af 0%, #4f46e5 55%, #7c3aed 100%);
+      border: 4px solid rgba(255,214,102,0.85); border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45); padding: 16px 22px;
+      display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: clamp(1rem, 1.7vw, 1.4rem); }
+    .brand-bell { width: 38px; height: 38px; border-radius: 12px; background: var(--gold-soft); display: flex; align-items: center; justify-content: center; }
+    .brand-bell svg, .ctrl-btn svg { width: 20px; height: 20px; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ctrl-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12);
+      color: #fff; font-weight: 700; padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 0.88rem;
+    }
+    .scoreboard { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .team-pill {
+      display: flex; align-items: center; gap: 10px; padding: 6px 15px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); border: 2px solid transparent; cursor: pointer; font-weight: 800; color: #fff;
+    }
+    .team-pill.active { border-color: var(--gold); background: rgba(255,184,0,0.24); }
+    .team-score { background: var(--gold); color: var(--ink); padding: 2px 10px; border-radius: 999px; }
+
+    /* Claw Cabinet */
+    .claw-cabinet {
+      flex: 1; background: rgba(255,255,255,0.12); border: 3px solid rgba(255,255,255,0.35);
+      border-radius: 22px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px 24px 18px;
+    }
+    .gantry {
+      position: absolute; top: 0; left: 0; right: 0; height: 14px; background: rgba(255,216,77,0.85);
+    }
+    .claw-arm {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      transition: left 220ms ease;
+      z-index: 4;
+    }
+    .claw-cable {
+      width: 5px; height: 42px; background: #e2e8f0;
+      transition: height 450ms ease;
+    }
+    .claw-arm.dropping .claw-cable { height: 185px; }
+    .claw-head svg { width: 54px; height: 42px; }
+
+    .plush-row {
+      display: flex; align-items: flex-end; justify-content: space-around; gap: 10px;
+      padding-top: 90px;
+    }
+    .plush-item {
+      width: 82px; height: 88px; border-radius: 20px; background: rgba(255,255,255,0.16);
+      border: 2px solid rgba(255,255,255,0.35); display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 160ms ease, opacity 200ms ease;
+    }
+    .plush-item:hover:not(.taken) { transform: translateY(-4px); border-color: var(--gold); }
+    .plush-item.taken { opacity: 0.22; pointer-events: none; }
+    .plush-item svg { width: 52px; height: 52px; }
+    .plush-num { font-weight: 900; font-size: 0.82rem; margin-top: 2px; }
+
+    .claw-controls {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+    }
+    .move-btn {
+      border: 0; background: rgba(255,255,255,0.2); color: #fff; font-weight: 900;
+      padding: 12px 22px; border-radius: 14px; cursor: pointer; font-size: 1rem;
+    }
+    .grab-btn {
+      border: 0; background: linear-gradient(180deg, #ffd84d 0%, #f59e0b 100%); color: var(--ink);
+      font-weight: 900; font-size: 1.15rem; padding: 12px 34px; border-radius: 999px; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(245,158,11,0.45);
+    }
+    .grab-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.86); display: none; align-items: center; justify-content: center; padding: 24px; z-index: 20; }
+    .modal-backdrop.open { display: flex; }
+    .q-card { width: 100%; max-width: 960px; max-height: 100%; overflow-y: auto; background: #fff; color: var(--ink); border-radius: 24px; padding: 26px 30px; display: flex; flex-direction: column; gap: 16px; }
+    .q-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.92rem; background: #eff6ff; color: var(--blue); }
+    .timer-pill { font-weight: 900; font-size: 1.2rem; padding: 6px 16px; border-radius: 999px; background: #fee2e2; color: var(--coral); }
+    .q-text { font-size: clamp(1.3rem, 2.2vw, 1.9rem); font-weight: 800; line-height: 1.35; margin: 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .opt-btn { border: 2.5px solid #cbd5e1; background: #f8fafc; color: var(--ink); border-radius: 16px; padding: 15px 18px; text-align: left; font-size: clamp(1rem, 1.5vw, 1.25rem); font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
+    .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
+    .opt-letter { width: 34px; height: 34px; border-radius: 10px; background: var(--blue); color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .fill-input { width: 100%; font-size: 1.25rem; font-weight: 700; padding: 14px 18px; border-radius: 14px; border: 2.5px solid #cbd5e1; }
+    .order-tray { min-height: 52px; padding: 10px; border-radius: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; }
+    .order-chip { padding: 8px 14px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }
+    .feedback-box { display: none; padding: 14px 18px; border-radius: 14px; font-size: 1.05rem; font-weight: 700; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; color: #166534; }
+    .feedback-box.no { background: #fee2e2; color: #991b1b; }
+    .feedback-box.info { background: #eff6ff; color: #1e40af; }
+    .q-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .action-btn { border: 0; border-radius: 999px; padding: 12px 22px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-check { background: var(--blue); color: #fff; }
+    .btn-win { background: var(--mint); color: #fff; }
+    .btn-miss { background: var(--coral); color: #fff; }
+    .btn-close { background: #e2e8f0; color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <span id="stageTitle">Bello - Máy Gắp Thú Kiến Thức</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" id="btnHome" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnSound" aria-label="Toggle sound"></button>
+        <button type="button" class="ctrl-btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="claw-cabinet">
+      <div class="gantry"></div>
+      <div class="claw-arm" id="clawArm">
+        <div class="claw-cable"></div>
+        <div class="claw-head">
+          <svg viewBox="0 0 54 42" fill="none">
+            <rect x="20" y="0" width="14" height="10" rx="4" fill="#FFD84D" stroke="#92400E" stroke-width="2"/>
+            <path d="M22 10L8 24L14 38" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 10L46 24L40 38" stroke="#F8FAFC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <div class="plush-row" id="plushRow"></div>
+    </div>
+
+    <div class="claw-controls">
+      <button type="button" class="move-btn" id="btnLeft">◀</button>
+      <button type="button" class="grab-btn" id="btnGrab"></button>
+      <button type="button" class="move-btn" id="btnRight">▶</button>
+    </div>
+
+    <div class="modal-backdrop" id="qModal">
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="badge" id="qTypeBadge"></span>
+          <span class="timer-pill" id="qTimer">30s</span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div id="qBody"></div>
+        <div class="feedback-box" id="qFeedback"></div>
+        <div class="q-actions" id="qActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*__BELLO_DATA__*/
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Máy Gắp Thú Kiến Thức - Bello Demo',
+        lang: 'vi',
+        seconds: 30,
+        teams: 2,
+        questions: [
+          { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.', points: 10 },
+          { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.', points: 10 },
+          { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.', points: 15 },
+          { type: 'open', question: 'Kể tên 3 việc làm giúp bảo vệ môi trường.', options: [], answer: 'Tắt điện khi ra ngoài; bỏ rác đúng nơi quy định; trồng cây xanh.', explanation: 'Giáo viên chấm điểm trực tiếp.', points: 20 },
+          { type: 'order', question: 'Sắp xếp vòng đời của bướm:', options: ['Trứng', 'Sâu non', 'Nhộng', 'Bướm'], answer: 'A, B, C, D', explanation: 'Trứng -> Sâu non -> Nhộng -> Bướm.', points: 20 }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home', team: 'Team', wholeClass: 'Whole Class', grab: 'GRAB PLUSHIE!', doneAll: 'All Collected!',
+            check: 'Check Answer', reveal: 'Show Sample Answer', good: 'Great (+pts)', miss: 'Try Again (0 pts)',
+            close: 'Back to Machine', correct: 'Plushie collected!', wrong: 'Correct answer:', timesUp: "Time's up!",
+            trueLabel: 'TRUE', falseLabel: 'FALSE', fillPh: 'Type answer...', orderHint: 'Click items in correct order:',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', open: 'Open-ended', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ', team: 'Đội', wholeClass: 'Cả lớp', grab: 'GẮP THÚ NGAY!', doneAll: 'Đã gắp hết thú!',
+            check: 'Kiểm tra đáp án', reveal: 'Hiện đáp án gợi ý', good: 'Trả lời tốt (+điểm)', miss: 'Chưa đúng (0đ)',
+            close: 'Về máy gắp thú', correct: 'Gắp thú thành công!', wrong: 'Đáp án đúng là:', timesUp: 'Hết giờ!',
+            trueLabel: 'ĐÚNG', falseLabel: 'SAI', fillPh: 'Nhập câu trả lời...', orderHint: 'Bấm chọn các thẻ theo đúng thứ tự:',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', open: 'Tự luận', order: 'Sắp xếp' }
+          };
+
+      const PLUSH_COLORS = ['#fb7185', '#fbbf24', '#34d399', '#60a5fa', '#c084fc', '#f472b6'];
+      const SVG_ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      };
+
+      function plushSvg(color) {
+        return `<svg viewBox="0 0 56 56" fill="none"><circle cx="15" cy="15" r="7" fill="${color}" stroke="#fff" stroke-width="2"/><circle cx="41" cy="15" r="7" fill="${color}" stroke="#fff" stroke-width="2"/><circle cx="28" cy="30" r="18" fill="${color}" stroke="#fff" stroke-width="2.2"/><circle cx="22" cy="27" r="2.5" fill="#1e293b"/><circle cx="34" cy="27" r="2.5" fill="#1e293b"/><ellipse cx="28" cy="34" rx="5.5" ry="3.8" fill="#fff7ed"/><circle cx="28" cy="32.5" r="1.8" fill="#1e293b"/></svg>`;
+      }
+
+      let soundOn = true, activeTeam = 0, busy = false, timerId = null;
+      let scores = Array.from({ length: DATA.teams || 1 }, () => 0);
+      let taken = new Set();
+      let selectedSlot = 0;
+
+      function playTone(freqs, dur = 0.1) {
+        if (!soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator(), g = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.value = f;
+            g.gain.setValueAtTime(0.12, ctx.currentTime + idx * dur);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * dur);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * dur); osc.stop(ctx.currentTime + (idx + 1) * dur);
+          });
+        } catch {}
+      }
+
+      function positionClaw() {
+        const count = Math.max(1, DATA.questions.length);
+        const pct = ((selectedSlot + 0.5) / count) * 100;
+        document.getElementById('clawArm').style.left = `${pct}%`;
+      }
+
+      function renderScoreboard() {
+        const el = document.getElementById('scoreboard');
+        el.innerHTML = '';
+        scores.forEach((sc, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'team-pill' + (idx === activeTeam ? ' active' : '');
+          btn.innerHTML = `<span>${scores.length === 1 ? TXT.wholeClass : TXT.team + ' ' + (idx + 1)}</span><span class="team-score">${sc}</span>`;
+          btn.onclick = () => { activeTeam = idx; renderScoreboard(); };
+          el.appendChild(btn);
+        });
+      }
+
+      function renderPlushies() {
+        const row = document.getElementById('plushRow');
+        row.innerHTML = '';
+        DATA.questions.forEach((q, idx) => {
+          const div = document.createElement('div');
+          div.className = 'plush-item' + (taken.has(idx) ? ' taken' : '');
+          div.innerHTML = `${plushSvg(PLUSH_COLORS[idx % PLUSH_COLORS.length])}<span class="plush-num">#${idx + 1}</span>`;
+          div.onclick = () => {
+            if (busy || taken.has(idx)) return;
+            selectedSlot = idx;
+            positionClaw();
+            grabCurrent();
+          };
+          row.appendChild(div);
+        });
+
+        const btnGrab = document.getElementById('btnGrab');
+        btnGrab.disabled = busy || taken.size >= DATA.questions.length;
+        btnGrab.textContent = taken.size >= DATA.questions.length ? TXT.doneAll : TXT.grab;
+        positionClaw();
+      }
+
+      function moveSlot(dir) {
+        if (busy || taken.size >= DATA.questions.length) return;
+        const n = DATA.questions.length;
+        for (let step = 0; step < n; step++) {
+          selectedSlot = (selectedSlot + dir + n) % n;
+          if (!taken.has(selectedSlot)) break;
+        }
+        playTone([420], 0.05);
+        positionClaw();
+      }
+
+      function grabCurrent() {
+        if (busy || taken.size >= DATA.questions.length) return;
+        if (taken.has(selectedSlot)) moveSlot(1);
+        busy = true;
+        const arm = document.getElementById('clawArm');
+        arm.classList.add('dropping');
+        playTone([500, 380], 0.14);
+
+        setTimeout(() => {
+          arm.classList.remove('dropping');
+          busy = false;
+          openQuestion(selectedSlot);
+        }, 580);
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        let left = DATA.seconds || 30;
+        const el = document.getElementById('qTimer');
+        el.textContent = `${left}s`;
+        timerId = setInterval(() => {
+          left--;
+          el.textContent = left > 0 ? `${left}s` : TXT.timesUp;
+          if (left <= 0) { clearInterval(timerId); playTone([280, 220], 0.2); }
+        }, 1000);
+      }
+
+      function closeModal() {
+        clearInterval(timerId);
+        document.getElementById('qModal').classList.remove('open');
+        activeTeam = (activeTeam + 1) % scores.length;
+        renderScoreboard();
+        renderPlushies();
+      }
+
+      function openQuestion(index) {
+        taken.add(index);
+        const q = DATA.questions[index];
+        const pts = q.points || 10;
+        document.getElementById('qTypeBadge').textContent = `#${index + 1} · ${TXT.types[q.type] || TXT.types.mcq}`;
+        document.getElementById('qText').textContent = q.question;
+        const body = document.getElementById('qBody'), feedback = document.getElementById('qFeedback'), actions = document.getElementById('qActions');
+        body.innerHTML = ''; feedback.className = 'feedback-box'; feedback.textContent = ''; actions.innerHTML = '';
+
+        let finished = false;
+        function finish(isCorrect, customText) {
+          if (finished) return;
+          finished = true; clearInterval(timerId);
+          if (isCorrect) {
+            scores[activeTeam] += pts; renderScoreboard(); playTone([523, 659, 784], 0.12);
+            feedback.className = 'feedback-box show ok';
+            feedback.textContent = `${TXT.correct} (+${pts}) ${q.explanation ? '- ' + q.explanation : ''}`;
+          } else {
+            playTone([300, 240], 0.18);
+            feedback.className = 'feedback-box show no';
+            feedback.textContent = `${customText || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          }
+          actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnCloseModal">${TXT.close}</button>`;
+          document.getElementById('btnCloseModal').onclick = closeModal;
+        }
+
+        if (q.type === 'mcq') {
+          const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const multi = expected.length > 1, selected = new Set();
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          (q.options || []).forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt}</span>`;
+            btn.onclick = () => {
+              if (finished) return;
+              if (!multi) { const ok = expected.includes(letter); btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); }
+              else { if (selected.has(letter)) selected.delete(letter); else selected.add(letter); btn.classList.toggle('selected', selected.has(letter)); }
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckMcq">${TXT.check}</button>`;
+            document.getElementById('btnCheckMcq').onclick = () => finish(Array.from(selected).sort().join(',') === [...expected].sort().join(','));
+          }
+        } else if (q.type === 'tf') {
+          const isTrueAns = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
+          const grid = document.createElement('div'); grid.className = 'options-grid';
+          [{ label: `✓ ${TXT.trueLabel}`, val: true }, { label: `✗ ${TXT.falseLabel}`, val: false }].forEach((item) => {
+            const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.style.justifyContent = 'center'; btn.textContent = item.label;
+            btn.onclick = () => { if (finished) return; const ok = item.val === isTrueAns; btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        } else if (q.type === 'fill') {
+          body.innerHTML = `<input id="fillInput" class="fill-input" placeholder="${TXT.fillPh}" />`;
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckFill">${TXT.check}</button>`;
+          document.getElementById('btnCheckFill').onclick = () => {
+            const val = (document.getElementById('fillInput').value || '').trim().toLowerCase();
+            finish(String(q.answer || '').split('/').map((s) => s.trim().toLowerCase()).includes(val));
+          };
+        } else if (q.type === 'open') {
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnRevealOpen">${TXT.reveal}</button>`;
+          document.getElementById('btnRevealOpen').onclick = () => {
+            feedback.className = 'feedback-box show info'; feedback.textContent = q.answer || q.explanation || '-';
+            actions.innerHTML = `<button type="button" class="action-btn btn-win" id="btnAwardOpen">${TXT.good}</button><button type="button" class="action-btn btn-miss" id="btnMissOpen">${TXT.miss}</button>`;
+            document.getElementById('btnAwardOpen').onclick = () => finish(true);
+            document.getElementById('btnMissOpen').onclick = () => finish(false, q.answer);
+          };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])], shuffled = [...correctSeq].sort(() => Math.random() - 0.5), chosen = [];
+          body.innerHTML = `<p style="margin:0 0 8px; color:var(--muted); font-weight:700;">${TXT.orderHint}</p><div class="order-tray" id="orderTray"></div><div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+          function drawOrder() {
+            const tray = document.getElementById('orderTray'), pool = document.getElementById('orderPool');
+            tray.innerHTML = ''; pool.innerHTML = '';
+            chosen.forEach((item, i) => { const chip = document.createElement('span'); chip.className = 'order-chip'; chip.textContent = `${i + 1}. ${item}`; chip.onclick = () => { if (finished) return; chosen.splice(i, 1); drawOrder(); }; tray.appendChild(chip); });
+            shuffled.forEach((item) => { if (chosen.includes(item)) return; const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = item; btn.onclick = () => { if (finished) return; chosen.push(item); drawOrder(); }; pool.appendChild(btn); });
+          }
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckOrder">${TXT.check}</button>`;
+          document.getElementById('btnCheckOrder').onclick = () => finish(chosen.length === correctSeq.length && chosen.every((v, i) => v === correctSeq[i]), `${TXT.wrong} ${correctSeq.join(' -> ')}`);
+        }
+
+        document.getElementById('qModal').classList.add('open');
+        startTimer();
+      }
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+      const btnSound = document.getElementById('btnSound');
+      btnSound.innerHTML = SVG_ICONS.soundOn;
+      btnSound.onclick = function () { soundOn = !soundOn; this.innerHTML = soundOn ? SVG_ICONS.soundOn : SVG_ICONS.soundOff; };
+      document.getElementById('btnReset').onclick = () => { taken.clear(); scores = scores.map(() => 0); activeTeam = 0; selectedSlot = 0; renderScoreboard(); renderPlushies(); };
+      document.getElementById('btnFullscreen').onclick = () => { if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.(); else document.exitFullscreen?.(); };
+      document.getElementById('btnLeft').onclick = () => moveSlot(-1);
+      document.getElementById('btnRight').onclick = () => moveSlot(1);
+      document.getElementById('btnGrab').onclick = grabCurrent;
+      document.addEventListener('keydown', (e) => {
+        if (document.getElementById('qModal').classList.contains('open')) return;
+        if (e.key === 'ArrowLeft') moveSlot(-1);
+        if (e.key === 'ArrowRight') moveSlot(1);
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); grabCurrent(); }
+      });
+
+      renderScoreboard();
+      renderPlushies();
+    })();
+  </script>
+</body>
+</html>
