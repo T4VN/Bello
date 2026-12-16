@@ -14,9 +14,18 @@ Teachers write their questions once in Excel or Google Sheets and reuse the same
 
 ```text
 Bello/
+├── input/
+│   ├── questions.csv           # Put your questions.xlsx or questions.csv here
+│   └── config.json             # Optional game settings (title, lang, timer, teams, shuffle)
+├── scripts/
+│   └── generate.mjs            # Zero-dependency Node.js offline HTML generator (.xlsx & .csv)
+├── generate.bat                # Windows one-click generator
+├── generate.command            # macOS Finder double-click generator
+├── generate.sh                 # macOS / Linux terminal generator
+├── result/                     # Auto-generated offline games + index.html launcher (gitignored)
 ├── templates/
 │   ├── manifest.json           # Registry of available game templates
-│   └── gift-box.html           # Standalone 16:9 Mystery Gift Box template
+│   └── *.html                  # 12 standalone 16:9 offline classroom game templates
 ├── excel-templates/
 │   ├── Bello_Mau_CauHoi_VI.csv # Starter question sheet (Vietnamese, Excel UTF-8 BOM)
 │   └── Bello_Question_Template_EN.csv # Starter question sheet (English)
@@ -61,9 +70,22 @@ window.BELLO_GAME_DATA = {
 };
 ```
 
-## Quick Start
+## Quick Start - Generate Offline Games from Excel / CSV
 
-Double-click `templates/gift-box.html` in any modern browser to play the built-in demo offline.
+No `npm install` or external packages required (only [Node.js 18+](https://nodejs.org/)).
+
+1. **Prepare your questions:** Put your Excel file at `input/questions.xlsx` (or edit `input/questions.csv` using the column layout in `excel-templates/`). Optionally customize title, language, timer, teams, or shuffle flags in `input/config.json`.
+2. **Run the generator:**
+   - **Windows:** Double-click `generate.bat` (or run `generate.bat` in terminal).
+   - **macOS:** Double-click `generate.command` (or run `bash generate.sh`).
+   - **Linux:** Run `bash generate.sh` (or `chmod +x generate.sh && ./generate.sh`).
+   - **Custom CLI options:**
+     ```bash
+     node scripts/generate.mjs input/questions.xlsx --title="Science Review" --lang=en --seconds=30 --teams=2 --shuffle-questions --shuffle-options
+     ```
+3. **Play offline:** Open `result/index.html` in any browser to launch any of the generated 16:9 classroom games, or copy any standalone `result/*.html` file onto a USB drive.
+
+You can also double-click any raw file in `templates/` to preview its built-in demo directly.
 
 ## Contributing
 
