@@ -144,6 +144,102 @@
         "vi": "Cho học sinh tự làm bài, xem giải thích chi tiết và tự chấm điểm.",
         "en": "Self-paced review quiz with automatic scoring and detailed explanations."
       }
+    },
+    {
+      "id": "tug-of-war",
+      "file": "tug-of-war.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "tug-of-war",
+      "name": { "vi": "Kéo Co Đối Kháng", "en": "Tug of War" },
+      "description": {
+        "vi": "Hai đội thi đấu kéo dây đối kháng; mỗi câu trả lời đúng kéo dây tiến gần vạch chiến thắng.",
+        "en": "Two-team tug-of-war arena where every correct answer pulls the rope toward the winning line."
+      }
+    },
+    {
+      "id": "balloon-pop",
+      "file": "balloon-pop.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "balloon-pop",
+      "name": { "vi": "Chọc Bóng Bay", "en": "Balloon Pop" },
+      "description": {
+        "vi": "Bấm chọc những quả bóng bay đầy màu sắc và bóng sao x2 điểm để mở câu hỏi.",
+        "en": "Pop colorful floating balloons and bonus x2 star balloons to reveal questions."
+      }
+    },
+    {
+      "id": "ocean-fishing",
+      "file": "ocean-fishing.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "ocean-fishing",
+      "name": { "vi": "Câu Cá Đại Dương", "en": "Ocean Fishing" },
+      "description": {
+        "vi": "Thả dây câu dưới đại dương bắt cá, sao biển và rương ngọc trai nhân đôi điểm.",
+        "en": "Cast your fishing line to reel in swimming fish, starfish, and double-point pearl chests."
+      }
+    },
+    {
+      "id": "olympia-climb",
+      "file": "olympia-climb.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "olympia-climb",
+      "name": { "vi": "Leo Núi Olympia", "en": "Olympia Mountain Climb" },
+      "description": {
+        "vi": "Chinh phục từng chặng đường leo núi để chạm tay vào vòng nguyệt quế trên đỉnh cao.",
+        "en": "Climb mountain milestones step by step to reach the golden laurel wreath at the summit."
+      }
+    },
+    {
+      "id": "bingo-grid",
+      "file": "bingo-grid.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "bingo-grid",
+      "name": { "vi": "Bàn Cờ Bingo Đội", "en": "Team Bingo Grid" },
+      "description": {
+        "vi": "Trả lời đúng để chiếm ô màu đội, nối đủ hàng ngang, dọc hoặc chéo để nhận thưởng BINGO.",
+        "en": "Answer right to claim tiles in your team color and complete any row, column, or diagonal for a BINGO bonus."
+      }
+    },
+    {
+      "id": "farm-harvest",
+      "file": "farm-harvest.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "farm-harvest",
+      "name": { "vi": "Nông Trại Thu Hoạch", "en": "Farm Harvest" },
+      "description": {
+        "vi": "Thu hoạch cà rốt, dâu tây, bí ngô và táo vàng x2 điểm vào giỏ điểm của đội.",
+        "en": "Harvest carrots, strawberries, pumpkins, and double-point golden apples into your team basket."
+      }
+    },
+    {
+      "id": "whack-a-mole",
+      "file": "whack-a-mole.html",
+      "status": "ready",
+      "category": "gameshow",
+      "icon": "whack-a-mole",
+      "name": { "vi": "Đập Chuột Kiến Thức", "en": "Whack-a-Mole Quiz" },
+      "description": {
+        "vi": "Gõ vào các chú chuột chũi đánh số đang nhô lên từ hang để mở câu hỏi và ghi điểm.",
+        "en": "Whack cute numbered moles popping out of garden burrows to open questions and score points."
+      }
+    },
+    {
+      "id": "flashcards",
+      "file": "flashcards.html",
+      "status": "ready",
+      "category": "self-study",
+      "icon": "flashcards",
+      "name": { "vi": "Thẻ Ghi Nhớ 3D", "en": "3D Flashcards" },
+      "description": {
+        "vi": "Thẻ lật 3D tương tác kèm hình ảnh, âm thanh và bộ theo dõi Đã thuộc / Ôn lại.",
+        "en": "Interactive 3D flip flashcards with image/audio support and Mastered vs Review Again tracking."
+      }
     }
   ]
 }

@@ -145,6 +145,11 @@
       .puzzle-frame { min-height: 300px; }
       .ladder { flex-direction: row; flex-wrap: wrap; gap: 4px; }
     }
+  
+    .q-media-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 10px 0 14px; }
+    .q-media-img { max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; border-radius: 12px; border: 1.5px solid rgba(148,163,184,0.35); background: #fff; cursor: zoom-in; }
+    .q-media-img.zoomed { max-height: 62vh; cursor: zoom-out; }
+    .q-media-audio { width: min(100%, 460px); height: 40px; }
   </style>
 </head>
 <body>
@@ -220,9 +225,10 @@
         teams: 2,
         questions: [
           { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.', points: 10 },
+          { type: 'mcq', question: 'Biển nào dưới đây xe gắn máy được phép đi vào?', options: ['Biển 1', 'Biển 2', 'Cả hai biển'], answer: 'C', explanation: 'Biển 1 cấm mô tô (không cấm xe gắn máy), biển 2 cấm ô tô nên xe gắn máy được đi vào cả hai biển.', image: '/assets/img/sample-traffic-sign.svg', audio: '', points: 15 },
+          { type: 'mcq', question: 'Bạn hãy tìm đáp án từ vựng liên quan tới trái cây:', options: ['Car', 'Light', 'Apple', 'Bello'], answer: 'C', explanation: 'Apple (quả táo) là từ vựng chỉ trái cây.', image: '', audio: '/assets/media/sample-fruit.mp3', points: 15 },
           { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.', points: 10 },
           { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.', points: 15 },
-          { type: 'open', question: 'Kể tên 3 việc làm giúp bảo vệ môi trường.', options: [], answer: 'Tắt điện khi ra ngoài; bỏ rác đúng nơi quy định; trồng cây xanh.', explanation: 'Giáo viên chấm điểm trực tiếp.', points: 20 },
           { type: 'order', question: 'Sắp xếp vòng đời của bướm:', options: ['Trứng', 'Sâu non', 'Nhộng', 'Bướm'], answer: 'A, B, C, D', explanation: 'Trứng -> Sâu non -> Nhộng -> Bướm.', points: 20 }
         ]
       };
@@ -372,6 +378,7 @@
 
       function closeModal() {
         clearInterval(timerId);
+        belloPauseMedia();
         document.getElementById('qModal').classList.remove('open');
         activeTeam = (activeTeam + 1) % scores.length;
         renderScoreboard();
@@ -383,7 +390,7 @@
         const q = DATA.questions[index];
         const pts = q.points || 10;
         document.getElementById('qTypeBadge').textContent = `#${index + 1} · ${TXT.types[q.type] || TXT.types.mcq}`;
-        document.getElementById('qText').textContent = q.question;
+        const _qTextEl = document.getElementById('qText'); _qTextEl.textContent = q.question; belloSetMediaSlot(_qTextEl, q);
         const body = document.getElementById('qBody'), feedback = document.getElementById('qFeedback'), actions = document.getElementById('qActions');
         body.innerHTML = ''; feedback.className = 'feedback-box'; feedback.textContent = ''; actions.innerHTML = '';
 
@@ -411,7 +418,7 @@
           (q.options || []).forEach((opt, i) => {
             const letter = String.fromCharCode(65 + i);
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
-            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${opt}</span>`;
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${escHtml(opt)}</span>`;
             btn.onclick = () => {
               if (finished) return;
               if (!multi) { const ok = expected.includes(letter); btn.classList.add(ok ? 'correct' : 'wrong'); finish(ok); }
@@ -486,6 +493,56 @@
       renderScoreboard();
       renderPlushies();
     })();
-  </script>
+  
+      function escHtml(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function belloPauseMedia() {
+        document.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+      }
+      function belloResolveMedia(raw, kind) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,80})/i);
+        const m2 = s.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]{10,80})/i);
+        const gd = m1 ? m1[1] : (m2 ? m2[1] : '');
+        if (gd) {
+          if (kind === 'image') return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(gd) + '&sz=w1000';
+          const origin = (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : 'https://bello.t4vn.com';
+          return origin + '/api/media/gdrive/' + encodeURIComponent(gd);
+        }
+        if (s.startsWith('/assets/') && window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+          return 'https://bello.t4vn.com' + s;
+        }
+        return s;
+      }
+      function belloMediaHtml(q) {
+        if (!q) return '';
+        const img = belloResolveMedia(q.image, 'image');
+        const aud = belloResolveMedia(q.audio, 'audio');
+        if (!img && !aud) return '';
+        const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        return '<div class="q-media-box">' +
+          (img ? '<img class="q-media-img" src="' + esc(img) + '" alt="" onclick="this.classList.toggle(\'zoomed\')" />' : '') +
+          (aud ? '<audio class="q-media-audio" controls preload="auto" src="' + esc(aud) + '"></audio>' : '') +
+          '</div>';
+      }
+      function belloSetMediaSlot(anchorEl, q) {
+        if (!anchorEl) return;
+        let box = document.getElementById('belloQMediaSlot');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'belloQMediaSlot';
+          anchorEl.insertAdjacentElement('afterend', box);
+        }
+        box.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+        box.innerHTML = belloMediaHtml(q);
+      }
+</script>
 </body>
 </html>

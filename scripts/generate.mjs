@@ -230,20 +230,19 @@ function normalizeType(rawType, question, options, answer) {
   if (t === '1') return 'mcq';
   if (t === '2') return 'tf';
   if (t === '3') return 'fill';
-  if (t === '4') return 'open';
+  if (t === '4') return null;
   if (t === '5') return 'order';
 
   if (t.includes('đúng') || t.includes('sai') || t.includes('true') || t.includes('false') || t === 'tf') return 'tf';
   if (t.includes('điền') || t.includes('fill')) return 'fill';
-  if (t.includes('tự luận') || t.includes('mở') || t.includes('open') || t.includes('essay')) return 'open';
+  if (t.includes('tự luận') || t.includes('mở') || t.includes('open') || t.includes('essay')) return null;
   if (t.includes('sắp xếp') || t.includes('order')) return 'order';
   if (t.includes('trắc nghiệm') || t.includes('multiple') || t === 'mcq') return 'mcq';
 
   const ansLower = (answer || '').toLowerCase().trim();
   if (options.length >= 2) return 'mcq';
   if (['đúng', 'sai', 'true', 'false', 'đ', 's'].includes(ansLower)) return 'tf';
-  if ((question || '').includes('___')) return 'fill';
-  return 'open';
+  return 'fill';
 }
 
 function rowsToQuestions(rows) {
@@ -260,7 +259,10 @@ function rowsToQuestions(rows) {
 
     const answer = String(r[8] ?? '').trim();
     const explanation = String(r[9] ?? '').trim();
+    const image = String(r[10] ?? '').trim();
+    const audio = String(r[11] ?? '').trim();
     const type = normalizeType(rawType, question, options, answer);
+    if (!type) continue;
 
     list.push({
       type,
@@ -268,6 +270,8 @@ function rowsToQuestions(rows) {
       options,
       answer: type === 'order' && !answer ? options.map((_, i) => String.fromCharCode(65 + i)).join(', ') : answer,
       explanation,
+      image,
+      audio,
       points: 10
     });
   }
@@ -510,6 +514,12 @@ function main() {
     .sort();
 
   fs.mkdirSync(RESULT_DIR, { recursive: true });
+
+  // Copy optional local media/ folder from input/media -> result/media for 100% offline image/audio playback
+  const inputMediaDir = path.join(INPUT_DIR, 'media');
+  if (fs.existsSync(inputMediaDir)) {
+    fs.cpSync(inputMediaDir, path.join(RESULT_DIR, 'media'), { recursive: true });
+  }
 
   const generated = [];
   for (const file of templateFiles) {

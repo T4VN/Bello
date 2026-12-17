@@ -24,8 +24,8 @@ Bello/
 ├── generate.sh                 # macOS / Linux terminal generator
 ├── result/                     # Auto-generated offline games + index.html launcher (gitignored)
 ├── templates/
-│   ├── manifest.json           # Registry of available game templates
-│   └── *.html                  # 12 standalone 16:9 offline classroom game templates
+│   ├── manifest.json           # Registry of all 20 available game templates
+│   └── *.html                  # 20 standalone 16:9 offline classroom game templates
 ├── excel-templates/
 │   ├── Bello_Mau_CauHoi_VI.csv # Starter question sheet (Vietnamese, Excel UTF-8 BOM)
 │   └── Bello_Question_Template_EN.csv # Starter question sheet (English)
@@ -36,15 +36,16 @@ Bello/
 
 ## Supported Question Types
 
-Every Bello template supports 5 question types through a single data contract (`window.BELLO_GAME_DATA`):
+Every Bello template supports 4 auto-graded question types (plus optional **Image** & **Audio** media columns) through a single data contract (`window.BELLO_GAME_DATA`):
 
 | Excel Code | Type | JSON Code | Behavior on Stage |
 | :-: | :--- | :--- | :--- |
 | `1` | Multiple Choice | `mcq` | Flexible number of options (2 to 5+); supports single (`A`) or multi-select (`A, C`) |
 | `2` | True / False | `tf` | Two large True / False buttons |
 | `3` | Fill in the Blank | `fill` | Case-insensitive text check; multiple accepted answers separated by `/` |
-| `4` | Open-ended / Essay | `open` | Teacher clicks **Show Sample Answer**, then awards or skips points on screen |
 | `5` | Ordering | `order` | Auto-shuffles items on stage; students arrange them in the right sequence |
+
+Optional columns `11` (`Image`) and `12` (`Audio`) accept HTTPS URLs, Google Drive share links, or local `media/...` paths (place local files under `input/media/` and `generate.mjs` copies them to `result/media/`).
 
 ## Data Contract (`window.BELLO_GAME_DATA`)
 

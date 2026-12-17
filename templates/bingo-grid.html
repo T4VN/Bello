@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bello - Bàn Cờ Bingo Đội / Team Bingo Grid</title>
+  <style>
+    :root {
+      --gold: #ffb800;
+      --gold-soft: #fff7d6;
+      --blue: #2563eb;
+      --mint: #10b981;
+      --coral: #ef4444;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #6d28d9 0%, #1e1b4b 100%);
+      color: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .stage {
+      width: min(100%, 1280px);
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(145deg, #312e81 0%, #4c1d95 52%, #1e1b4b 100%);
+      border: 4px solid rgba(255, 214, 102, 0.85);
+      border-radius: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: clamp(1rem, 1.8vw, 1.48rem);
+    }
+
+    .brand-bell {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .controls { display: flex; gap: 8px; }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn svg, .brand-bell svg { width: 19px; height: 19px; }
+
+    .scoreboard {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 17px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2.5px solid transparent;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: clamp(0.92rem, 1.28vw, 1.12rem);
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .team-pill.active {
+      border-color: var(--gold);
+      background: rgba(255, 184, 0, 0.24);
+      transform: scale(1.05);
+    }
+    .team-dot { width: 14px; height: 14px; border-radius: 999px; border: 2px solid #fff; }
+    .team-score { background: var(--gold); color: var(--ink); padding: 2px 10px; border-radius: 999px; }
+
+    /* Bingo Board */
+    .bingo-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .bingo-toast {
+      min-height: 30px;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    .bingo-board {
+      display: grid;
+      gap: 12px;
+      width: min(100%, 740px);
+      flex: 1;
+      max-height: 470px;
+      align-content: stretch;
+    }
+
+    .bingo-tile {
+      border: 3px solid rgba(255, 255, 255, 0.35);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+      color: #fff;
+      font-weight: 900;
+      font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+      transition: transform 160ms ease, border-color 160ms ease, background 180ms ease;
+    }
+
+    .bingo-tile:hover:not(:disabled) {
+      transform: scale(1.04);
+      border-color: var(--gold);
+      background: rgba(255, 184, 0, 0.26);
+    }
+
+    .bingo-tile:disabled { cursor: default; }
+    .bingo-tile.bingo-line {
+      border-color: var(--gold) !important;
+      box-shadow: 0 0 0 4px rgba(255, 184, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .tile-sub { font-size: 0.76rem; font-weight: 800; opacity: 0.9; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      z-index: 20;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .q-card {
+      width: 100%;
+      max-width: 940px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 24px;
+      padding: 24px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .q-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .badge { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 0.9rem; background: #eff6ff; color: var(--blue); }
+    .badge-bonus { background: var(--gold-soft); color: #b45309; }
+    .timer-pill { font-weight: 900; font-size: 1.2rem; padding: 6px 16px; border-radius: 999px; background: #fee2e2; color: var(--coral); }
+    .timer-pill.urgent { background: var(--coral); color: #fff; }
+
+    .q-text { font-size: clamp(1.3rem, 2.2vw, 1.85rem); font-weight: 800; line-height: 1.35; margin: 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+
+    .opt-btn {
+      border: 2.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: clamp(1rem, 1.5vw, 1.22rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 150ms ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--blue); background: #eff6ff; }
+    .opt-btn.selected { border-color: var(--blue); background: #dbeafe; }
+    .opt-btn.correct { border-color: var(--mint); background: #dcfce7; color: #166534; }
+    .opt-btn.wrong { border-color: var(--coral); background: #fee2e2; color: #991b1b; }
+
+    .opt-letter {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fill-box { display: flex; gap: 10px; }
+    .fill-input { flex: 1; font-size: 1.25rem; font-weight: 700; padding: 13px 16px; border-radius: 14px; border: 2.5px solid #cbd5e1; }
+    .order-tray { min-height: 52px; padding: 10px; border-radius: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .order-chip { padding: 8px 14px; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 800; cursor: pointer; }
+
+    .feedback-box { display: none; padding: 13px 16px; border-radius: 14px; font-size: 1.02rem; font-weight: 700; }
+    .feedback-box.show { display: block; }
+    .feedback-box.ok { background: #dcfce7; color: #166534; }
+    .feedback-box.no { background: #fee2e2; color: #991b1b; }
+
+    .q-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+    .action-btn { border: 0; border-radius: 999px; padding: 11px 22px; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .btn-check { background: var(--blue); color: #fff; }
+    .btn-close { background: var(--gold); color: var(--ink); }
+
+    .q-media-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 6px 0 8px; }
+    .q-media-img { max-width: 100%; max-height: 220px; width: auto; height: auto; object-fit: contain; border-radius: 12px; border: 1.5px solid rgba(148,163,184,0.35); background: #fff; cursor: zoom-in; }
+    .q-media-img.zoomed { max-height: 62vh; cursor: zoom-out; }
+    .q-media-audio { width: min(100%, 460px); height: 40px; }
+
+    @media (max-width: 900px) {
+      body { padding: 0; align-items: stretch; }
+      .stage { aspect-ratio: auto; min-height: 100dvh; border-radius: 0; border: 0; padding: 12px; overflow: visible; }
+      .topbar { flex-wrap: wrap; }
+      .controls { width: 100%; justify-content: flex-end; }
+      .bingo-board { min-height: 320px; }
+      .modal-backdrop { position: fixed; padding: 12px; }
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="belloStage">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-bell">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0-6 6v3.6c0 .9-.4 1.8-1 2.4L4 16h16l-1-1c-.6-.6-1-1.5-1-2.4V9a6 6 0 0 0-6-6Z" fill="#FFB800" stroke="#B45309" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M9.5 18a2.5 2.5 0 0 0 5 0" stroke="#B45309" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span id="stageTitle">Bello - Bàn Cờ Bingo Đội</span>
+      </div>
+      <div class="controls">
+        <a class="ctrl-btn" id="btnHome" href="https://bello.t4vn.com" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="lblHome">Trang chủ</span>
+        </a>
+        <button type="button" class="ctrl-btn" id="btnSound" aria-label="Toggle sound"></button>
+        <button type="button" class="ctrl-btn" id="btnReset">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.5M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Reset</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="btnFullscreen">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Fullscreen</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="bingo-wrap">
+      <div class="bingo-toast" id="bingoToast"></div>
+      <div class="bingo-board" id="bingoBoard"></div>
+    </div>
+
+    <div class="modal-backdrop" id="qModal">
+      <div class="q-card">
+        <div class="q-meta">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="badge" id="qTypeBadge"></span>
+            <span class="badge badge-bonus" id="qTileBadge"></span>
+          </div>
+          <span class="timer-pill" id="qTimer">30s</span>
+        </div>
+        <h2 class="q-text" id="qText"></h2>
+        <div id="qBody"></div>
+        <div class="feedback-box" id="qFeedback"></div>
+        <div class="q-actions" id="qActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Injected by Bello Studio when exporting standalone offline .html
+    /*__BELLO_DATA__*/
+
+    (function () {
+      const DEFAULT_DATA = {
+        title: 'Bàn Cờ Bingo Đội - Bello Demo',
+        lang: 'vi',
+        seconds: 30,
+        teams: 2,
+        questions: [
+          {
+            type: 'mcq',
+            question: 'Biển báo giao thông dưới đây có ý nghĩa gì?',
+            image: '/assets/img/sample-traffic-sign.svg',
+            options: ['Cấm đi ngược chiều', 'Đường ưu tiên', 'Cấm bấm còi', 'Đường trơn'],
+            answer: 'A',
+            explanation: 'Biển tròn nền đỏ gạch ngang trắng là biển cấm đi ngược chiều.',
+            points: 10
+          },
+          {
+            type: 'mcq',
+            question: 'Nghe đoạn âm thanh tiếng Anh và chọn loại quả được nhắc tới:',
+            audio: '/assets/media/sample-fruit.mp3',
+            options: ['Apple (Táo)', 'Banana (Chuối)', 'Grape (Nho)', 'Melon (Dưa)'],
+            answer: 'A',
+            explanation: 'Nghe kỹ phát âm tiếng Anh trong đoạn audio.',
+            points: 10
+          },
+          {
+            type: 'tf',
+            question: 'Số 0 là số tự nhiên nhỏ nhất.',
+            options: [],
+            answer: 'Đúng',
+            explanation: 'Tập hợp số tự nhiên N = {0, 1, 2, 3, ...}.',
+            points: 10
+          },
+          {
+            type: 'mcq',
+            question: 'Chọn HAI động vật thuộc lớp Chim:',
+            options: ['Chim cánh cụt', 'Đà điểu', 'Dơi', 'Cá chuồn'],
+            answer: 'A, B',
+            explanation: 'Chim cánh cụt và đà điểu đều là chim (có lông vũ, đẻ trứng).',
+            points: 20
+          },
+          {
+            type: 'fill',
+            question: 'Quốc hoa của Việt Nam thường được nhắc đến là hoa ___.',
+            options: [],
+            answer: 'Sen / Hoa sen',
+            explanation: 'Hoa sen tượng trưng cho sự thanh cao và thuần khiết.',
+            points: 15
+          },
+          {
+            type: 'order',
+            question: 'Sắp xếp 4 mùa trong năm theo đúng trình tự:',
+            options: ['Xuân', 'Hạ', 'Thu', 'Đông'],
+            answer: 'A, B, C, D',
+            explanation: 'Trình tự 4 mùa: Xuân → Hạ → Thu → Đông.',
+            points: 20
+          },
+          {
+            type: 'mcq',
+            question: 'Kết quả của phép tính 12 × 8 là bao nhiêu?',
+            options: ['84', '92', '96', '104'],
+            answer: 'C',
+            explanation: '12 × 8 = 96.',
+            points: 10
+          },
+          {
+            type: 'tf',
+            question: 'Sông Mê Kông chảy qua vùng Đồng bằng sông Cửu Long của Việt Nam.',
+            options: [],
+            answer: 'Đúng',
+            explanation: 'Sông Tiền và sông Hậu là hai nhánh chính của sông Mê Kông.',
+            points: 10
+          },
+          {
+            type: 'mcq',
+            question: 'Vitamin nào giúp tăng cường thị lực cho mắt?',
+            options: ['Vitamin A', 'Vitamin D', 'Vitamin K', 'Vitamin B12'],
+            answer: 'A',
+            explanation: 'Vitamin A có nhiều trong cà rốt, bí đỏ, gấc giúp sáng mắt.',
+            points: 10
+          }
+        ]
+      };
+
+      const DATA = window.BELLO_GAME_DATA || DEFAULT_DATA;
+      (function (d) {
+        if (!d || !Array.isArray(d.questions)) return;
+        function shuf(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        if (d.shuffleQuestions) shuf(d.questions);
+        if (d.shuffleOptions) {
+          d.questions.forEach((q) => {
+            if (q.type === 'mcq' && Array.isArray(q.options) && q.options.length > 1) {
+              const exp = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+              const items = q.options.map((txt, i) => ({ txt, ok: exp.includes(String.fromCharCode(65 + i)) }));
+              shuf(items);
+              q.options = items.map((x) => x.txt);
+              q.answer = items.map((x, i) => (x.ok ? String.fromCharCode(65 + i) : '')).filter(Boolean).join(', ');
+            }
+          });
+        }
+      })(DATA);
+
+      const IS_EN = DATA.lang === 'en';
+      const TXT = IS_EN
+        ? {
+            home: 'Home',
+            team: 'Team',
+            wholeClass: 'Whole Class',
+            tile: (n) => `Tile #${n}`,
+            hint: 'Claim a full row, column, or diagonal for +30 BINGO BONUS!',
+            bingoWin: (label) => `★ BINGO! ${label} completed a line (+30 BONUS)! ★`,
+            check: 'Check Answer',
+            close: 'Back to Board',
+            correct: 'Tile claimed!',
+            wrong: 'Not claimed! Correct answer:',
+            timesUp: "Time's up!",
+            trueLabel: 'TRUE',
+            falseLabel: 'FALSE',
+            fillPh: 'Type your answer...',
+            orderHint: 'Click items below in the correct order:',
+            types: { mcq: 'Multiple Choice', tf: 'True / False', fill: 'Fill in Blank', order: 'Ordering' }
+          }
+        : {
+            home: 'Trang chủ',
+            team: 'Đội',
+            wholeClass: 'Cả lớp',
+            tile: (n) => `Ô số ${n}`,
+            hint: 'Chiếm trọn 1 hàng ngang, dọc hoặc chéo để nhận +30 điểm BINGO!',
+            bingoWin: (label) => `★ BINGO! ${label} hoàn thành hàng thẳng (+30 ĐIỂM THƯỞNG)! ★`,
+            check: 'Kiểm tra đáp án',
+            close: 'Về bàn cờ Bingo',
+            correct: 'Tuyệt vời! Đã chiếm được ô!',
+            wrong: 'Chưa chiếm được ô! Đáp án đúng:',
+            timesUp: 'Hết giờ!',
+            trueLabel: 'ĐÚNG',
+            falseLabel: 'SAI',
+            fillPh: 'Nhập câu trả lời...',
+            orderHint: 'Bấm chọn các thẻ bên dưới theo đúng thứ tự:',
+            types: { mcq: 'Trắc nghiệm', tf: 'Đúng / Sai', fill: 'Điền từ', order: 'Sắp xếp' }
+          };
+
+      const SVG_ICONS = {
+        soundOn: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        soundOff: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5Z" fill="currentColor"/><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+      };
+
+      const TEAM_COLORS = ['#ef4444', '#2563eb', '#10b981', '#f59e0b'];
+      const GRID_SIZE = DATA.questions.length <= 9 ? 3 : 4;
+      const TOTAL_TILES = Math.min(DATA.questions.length, GRID_SIZE * GRID_SIZE);
+
+      let soundOn = true;
+      let activeTeam = 0;
+      let scores = Array.from({ length: DATA.teams || 2 }, () => 0);
+      let owners = {}; // tileIdx -> teamIdx
+      let awardedLines = new Set();
+      let bingoTiles = new Set();
+      let timerId = null;
+
+      function playTone(freqs, dur = 0.13) {
+        if (!soundOn) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          freqs.forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * dur);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (idx + 1) * dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * dur);
+            osc.stop(ctx.currentTime + (idx + 1) * dur);
+          });
+        } catch {}
+      }
+
+      function pauseAllAudio() {
+        document.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+      }
+
+      function getBingoLines() {
+        const lines = [];
+        for (let r = 0; r < GRID_SIZE; r++) {
+          const row = [];
+          for (let c = 0; c < GRID_SIZE; c++) row.push(r * GRID_SIZE + c);
+          lines.push(row);
+        }
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const col = [];
+          for (let r = 0; r < GRID_SIZE; r++) col.push(r * GRID_SIZE + c);
+          lines.push(col);
+        }
+        const d1 = [], d2 = [];
+        for (let i = 0; i < GRID_SIZE; i++) {
+          d1.push(i * GRID_SIZE + i);
+          d2.push(i * GRID_SIZE + (GRID_SIZE - 1 - i));
+        }
+        lines.push(d1, d2);
+        return lines.filter((line) => line.every((idx) => idx < TOTAL_TILES));
+      }
+
+      function checkBingo(teamIdx) {
+        let gotNew = false;
+        getBingoLines().forEach((line, lIdx) => {
+          const key = `${teamIdx}-${lIdx}`;
+          if (awardedLines.has(key)) return;
+          if (line.every((idx) => owners[idx] === teamIdx)) {
+            awardedLines.add(key);
+            line.forEach((idx) => bingoTiles.add(idx));
+            scores[teamIdx] += 30;
+            gotNew = true;
+          }
+        });
+        if (gotNew) {
+          const label = scores.length === 1 ? TXT.wholeClass : `${TXT.team} ${teamIdx + 1}`;
+          document.getElementById('bingoToast').textContent = TXT.bingoWin(label);
+          playTone([523, 659, 784, 1046, 1318], 0.11);
+        }
+      }
+
+      function renderScoreboard() {
+        const el = document.getElementById('scoreboard');
+        el.innerHTML = '';
+        scores.forEach((sc, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'team-pill' + (idx === activeTeam ? ' active' : '');
+          const label = scores.length === 1 ? TXT.wholeClass : `${TXT.team} ${idx + 1}`;
+          btn.innerHTML = `<span class="team-dot" style="background:${TEAM_COLORS[idx % TEAM_COLORS.length]}"></span><span>${escHtml(label)}</span><span class="team-score">${sc}</span>`;
+          btn.onclick = () => { activeTeam = idx; renderScoreboard(); };
+          el.appendChild(btn);
+        });
+      }
+
+      function renderBoard() {
+        const board = document.getElementById('bingoBoard');
+        board.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+        board.innerHTML = '';
+        for (let idx = 0; idx < TOTAL_TILES; idx++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bingo-tile' + (bingoTiles.has(idx) ? ' bingo-line' : '');
+          const owner = owners[idx];
+          if (owner !== undefined) {
+            btn.disabled = true;
+            btn.style.background = TEAM_COLORS[owner % TEAM_COLORS.length];
+            const label = scores.length === 1 ? '✓' : `${TXT.team} ${owner + 1}`;
+            btn.innerHTML = `<span>★</span><span class="tile-sub">${escHtml(label)}</span>`;
+          } else {
+            btn.innerHTML = `<span>${idx + 1}</span><span class="tile-sub">+${DATA.questions[idx].points || 10}</span>`;
+            btn.onclick = () => openQuestion(idx);
+          }
+          board.appendChild(btn);
+        }
+      }
+
+      function startTimer() {
+        clearInterval(timerId);
+        let left = DATA.seconds || 30;
+        const el = document.getElementById('qTimer');
+        el.classList.remove('urgent');
+        el.textContent = `${left}s`;
+        timerId = setInterval(() => {
+          left--;
+          el.textContent = left > 0 ? `${left}s` : TXT.timesUp;
+          el.classList.toggle('urgent', left > 0 && left <= 5);
+          if (left <= 0) {
+            clearInterval(timerId);
+            playTone([280, 220], 0.2);
+          }
+        }, 1000);
+      }
+
+      function closeModal() {
+        clearInterval(timerId);
+        pauseAllAudio();
+        document.getElementById('qModal').classList.remove('open');
+        activeTeam = (activeTeam + 1) % scores.length;
+        renderScoreboard();
+        renderBoard();
+      }
+
+      function openQuestion(index) {
+        playTone([440, 554], 0.09);
+        const q = DATA.questions[index];
+        const pts = q.points || 10;
+
+        document.getElementById('qTypeBadge').textContent = TXT.types[q.type] || TXT.types.mcq;
+        document.getElementById('qTileBadge').textContent = TXT.tile(index + 1);
+
+        const qTextEl = document.getElementById('qText');
+        qTextEl.textContent = q.question || '';
+        belloSetMediaSlot(qTextEl, q);
+
+        const body = document.getElementById('qBody');
+        const feedback = document.getElementById('qFeedback');
+        const actions = document.getElementById('qActions');
+        body.innerHTML = '';
+        feedback.className = 'feedback-box';
+        feedback.textContent = '';
+        actions.innerHTML = '';
+
+        let finished = false;
+        function finish(isCorrect, customText) {
+          if (finished) return;
+          finished = true;
+          clearInterval(timerId);
+          if (isCorrect) {
+            owners[index] = activeTeam;
+            scores[activeTeam] += pts;
+            checkBingo(activeTeam);
+            renderScoreboard();
+            playTone([523, 659, 784], 0.12);
+            feedback.className = 'feedback-box show ok';
+            feedback.textContent = `${TXT.correct} (+${pts}) ${q.explanation ? '- ' + q.explanation : ''}`;
+          } else {
+            playTone([300, 220], 0.18);
+            feedback.className = 'feedback-box show no';
+            feedback.textContent = `${customText || TXT.wrong + ' ' + q.answer} ${q.explanation ? '- ' + q.explanation : ''}`;
+          }
+          actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnCloseModal">${escHtml(TXT.close)}</button>`;
+          document.getElementById('btnCloseModal').onclick = closeModal;
+        }
+
+        if (q.type === 'mcq') {
+          const expected = String(q.answer || '').toUpperCase().split(/[,;\s]+/).filter(Boolean);
+          const multi = expected.length > 1;
+          const selected = new Set();
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+
+          (q.options || []).forEach((opt, i) => {
+            const letter = String.fromCharCode(65 + i);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${escHtml(opt)}</span>`;
+            btn.onclick = () => {
+              if (finished) return;
+              if (!multi) {
+                const ok = expected.includes(letter);
+                btn.classList.add(ok ? 'correct' : 'wrong');
+                finish(ok);
+              } else {
+                if (selected.has(letter)) selected.delete(letter);
+                else selected.add(letter);
+                btn.classList.toggle('selected', selected.has(letter));
+              }
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+          if (multi) {
+            actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckMcq">${escHtml(TXT.check)}</button>`;
+            document.getElementById('btnCheckMcq').onclick = () => {
+              finish(Array.from(selected).sort().join(',') === [...expected].sort().join(','));
+            };
+          }
+        } else if (q.type === 'tf') {
+          const isTrueAns = ['đúng', 'true', 'đ', 't', 'yes', '1'].includes(String(q.answer || '').toLowerCase().trim());
+          const grid = document.createElement('div');
+          grid.className = 'options-grid';
+          [{ label: `✓ ${TXT.trueLabel}`, val: true }, { label: `✗ ${TXT.falseLabel}`, val: false }].forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            btn.style.justifyContent = 'center';
+            btn.textContent = item.label;
+            btn.onclick = () => {
+              if (finished) return;
+              const ok = item.val === isTrueAns;
+              btn.classList.add(ok ? 'correct' : 'wrong');
+              finish(ok);
+            };
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        } else if (q.type === 'fill') {
+          body.innerHTML = `<div class="fill-box"><input id="fillInput" class="fill-input" placeholder="${escHtml(TXT.fillPh)}" /></div>`;
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckFill">${escHtml(TXT.check)}</button>`;
+          const submitFill = () => {
+            if (finished) return;
+            const val = (document.getElementById('fillInput').value || '').trim().toLowerCase();
+            const accepted = String(q.answer || '').split('/').map((s) => s.trim().toLowerCase()).filter(Boolean);
+            finish(accepted.includes(val));
+          };
+          document.getElementById('btnCheckFill').onclick = submitFill;
+          document.getElementById('fillInput').onkeydown = (e) => { if (e.key === 'Enter') submitFill(); };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])];
+          const shuffled = correctSeq.map((text, idx) => ({ text, id: idx })).sort(() => Math.random() - 0.5);
+          const chosen = [];
+          body.innerHTML = `<p style="margin:0 0 8px; color:var(--muted); font-weight:700;">${escHtml(TXT.orderHint)}</p>
+            <div class="order-tray" id="orderTray"></div>
+            <div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+
+          function drawOrder() {
+            const tray = document.getElementById('orderTray');
+            const pool = document.getElementById('orderPool');
+            tray.innerHTML = '';
+            pool.innerHTML = '';
+            chosen.forEach((item, i) => {
+              const chip = document.createElement('span');
+              chip.className = 'order-chip';
+              chip.textContent = `${i + 1}. ${item.text}`;
+              chip.onclick = () => { if (finished) return; chosen.splice(i, 1); drawOrder(); };
+              tray.appendChild(chip);
+            });
+            shuffled.forEach((item) => {
+              if (chosen.some((c) => c.id === item.id)) return;
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'opt-btn';
+              btn.textContent = item.text;
+              btn.onclick = () => { if (finished) return; chosen.push(item); drawOrder(); };
+              pool.appendChild(btn);
+            });
+          }
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnCheckOrder">${escHtml(TXT.check)}</button>`;
+          document.getElementById('btnCheckOrder').onclick = () => {
+            const ok = chosen.length === correctSeq.length && chosen.every((v, i) => v.text === correctSeq[i]);
+            finish(ok, `${TXT.wrong} ${correctSeq.join(' → ')}`);
+          };
+        }
+
+        document.getElementById('qModal').classList.add('open');
+        startTimer();
+      }
+
+      document.getElementById('stageTitle').textContent = DATA.title;
+      document.getElementById('lblHome').textContent = TXT.home;
+      document.getElementById('bingoToast').textContent = TXT.hint;
+      const btnSound = document.getElementById('btnSound');
+      btnSound.innerHTML = SVG_ICONS.soundOn;
+      btnSound.onclick = function () {
+        soundOn = !soundOn;
+        this.innerHTML = soundOn ? SVG_ICONS.soundOn : SVG_ICONS.soundOff;
+      };
+      document.getElementById('btnReset').onclick = function () {
+        clearInterval(timerId);
+        pauseAllAudio();
+        document.getElementById('qModal').classList.remove('open');
+        owners = {};
+        awardedLines.clear();
+        bingoTiles.clear();
+        scores = scores.map(() => 0);
+        activeTeam = 0;
+        document.getElementById('bingoToast').textContent = TXT.hint;
+        renderScoreboard();
+        renderBoard();
+      };
+      document.getElementById('btnFullscreen').onclick = function () {
+        if (!document.fullscreenElement) document.getElementById('belloStage').requestFullscreen?.();
+        else document.exitFullscreen?.();
+      };
+
+      renderScoreboard();
+      renderBoard();
+    })();
+
+    function escHtml(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function belloResolveMedia(raw, kind) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,80})/i);
+      const m2 = s.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]{10,80})/i);
+      const gd = m1 ? m1[1] : (m2 ? m2[1] : '');
+      if (gd) {
+        if (kind === 'image') return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(gd) + '&sz=w1000';
+        const origin = (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : 'https://bello.t4vn.com';
+        return origin + '/api/media/gdrive/' + encodeURIComponent(gd);
+      }
+      if (s.startsWith('/assets/') && (window.location.protocol === 'blob:' || window.location.protocol === 'file:')) {
+        return 'https://bello.t4vn.com' + s;
+      }
+      return s;
+    }
+
+    function belloMediaHtml(q) {
+      if (!q) return '';
+      const img = belloResolveMedia(q.image, 'image');
+      const aud = belloResolveMedia(q.audio, 'audio');
+      if (!img && !aud) return '';
+      return '<div class="q-media-box">' +
+        (img ? '<img class="q-media-img" src="' + escHtml(img) + '" alt="" onclick="this.classList.toggle(\'zoomed\')" />' : '') +
+        (aud ? '<audio class="q-media-audio" controls preload="auto" src="' + escHtml(aud) + '"></audio>' : '') +
+        '</div>';
+    }
+
+    function belloSetMediaSlot(anchorEl, q) {
+      if (!anchorEl) return;
+      let box = document.getElementById('belloQMediaSlot');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'belloQMediaSlot';
+        anchorEl.insertAdjacentElement('afterend', box);
+      }
+      box.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+      box.innerHTML = belloMediaHtml(q);
+    }
+  </script>
+</body>
+</html>

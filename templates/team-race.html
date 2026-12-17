@@ -99,6 +99,13 @@
       .puzzle-frame { min-height: 300px; }
       .ladder { flex-direction: row; flex-wrap: wrap; gap: 4px; }
     }
+  
+    .q-media-box { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 10px 0 14px; }
+    .q-media-img { max-width: 100%; max-height: 240px; width: auto; height: auto; object-fit: contain; border-radius: 12px; border: 1.5px solid rgba(148,163,184,0.35); background: #fff; cursor: zoom-in; }
+    .q-media-img.zoomed { max-height: 62vh; cursor: zoom-out; }
+    .q-media-audio { width: min(100%, 460px); height: 40px; }
+    .order-tray { min-height: 52px; padding: 10px; border-radius: 14px; background: #f1f5f9; border: 2px dashed #94a3b8; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .order-chip { padding: 8px 14px; border-radius: 10px; background: #2563eb; color: #fff; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -146,9 +153,11 @@
         teams: 3,
         questions: [
           { type: 'mcq', question: 'Thủ đô của Việt Nam là thành phố nào?', options: ['Hà Nội', 'Đà Nẵng', 'Huế'], answer: 'A', explanation: 'Hà Nội nằm ở đồng bằng sông Hồng.' },
+          { type: 'mcq', question: 'Biển nào dưới đây xe gắn máy được phép đi vào?', options: ['Biển 1', 'Biển 2', 'Cả hai biển'], answer: 'C', explanation: 'Biển 1 cấm mô tô (không cấm xe gắn máy), biển 2 cấm ô tô nên xe gắn máy được đi vào cả hai biển.', image: '/assets/img/sample-traffic-sign.svg', audio: '' },
+          { type: 'mcq', question: 'Bạn hãy tìm đáp án từ vựng liên quan tới trái cây:', options: ['Car', 'Light', 'Apple', 'Bello'], answer: 'C', explanation: 'Apple (quả táo) là từ vựng chỉ trái cây.', image: '', audio: '/assets/media/sample-fruit.mp3' },
           { type: 'tf', question: 'Trái Đất quay quanh Mặt Trời.', options: [], answer: 'Đúng', explanation: 'Chu kỳ quay khoảng 365 ngày.' },
           { type: 'fill', question: 'Bác Hồ đọc Tuyên ngôn Độc lập vào năm ___.', options: [], answer: '1945', explanation: 'Ngày 2/9/1945.' },
-          { type: 'open', question: 'Kể tên 3 việc làm giúp bảo vệ môi trường.', options: [], answer: 'Tắt điện; phân loại rác; trồng cây xanh.', explanation: 'Giáo viên chấm trực tiếp.' }
+          { type: 'order', question: 'Sắp xếp vòng đời của bướm theo đúng thứ tự:', options: ['Trứng', 'Sâu non', 'Nhộng', 'Bướm'], answer: 'A, B, C, D', explanation: 'Trứng -> Sâu non -> Nhộng -> Bướm.' }
         ]
       };
 
@@ -171,8 +180,8 @@
       })(DATA);
       const IS_EN = DATA.lang === 'en';
       const TXT = IS_EN
-        ? { home: 'Home', team: 'Team', wholeClass: 'Class', nextQ: 'LAUNCH QUESTION', done: 'RACE FINISHED!', remain: (n) => `${n} left`, correct: 'Boost! Rocket advances!', wrong: 'Correct answer:', close: 'Back to Track', reveal: 'Show Answer', good: 'Advance!', miss: 'Stay', check: 'Check', trueL: 'TRUE', falseL: 'FALSE' }
-        : { home: 'Trang chủ', team: 'Đội', wholeClass: 'Cả lớp', nextQ: 'MỞ CÂU HỎI ĐUA', done: 'VỀ ĐÍCH!', remain: (n) => `Còn ${n} câu`, correct: 'Tăng tốc! Tên lửa tiến lên!', wrong: 'Đáp án đúng:', close: 'Về đường đua', reveal: 'Hiện đáp án', good: 'Tiến lên!', miss: 'Giữ nguyên', check: 'Kiểm tra', trueL: 'ĐÚNG', falseL: 'SAI' };
+        ? { home: 'Home', team: 'Team', wholeClass: 'Class', nextQ: 'LAUNCH QUESTION', done: 'RACE FINISHED!', remain: (n) => `${n} left`, correct: 'Boost! Rocket advances!', wrong: 'Correct answer:', close: 'Back to Track', reveal: 'Show Answer', good: 'Advance!', miss: 'Stay', check: 'Check', resetOrder: 'Reset', orderHint: 'Click items below in the correct order:', trueL: 'TRUE', falseL: 'FALSE' }
+        : { home: 'Trang chủ', team: 'Đội', wholeClass: 'Cả lớp', nextQ: 'MỞ CÂU HỎI ĐUA', done: 'VỀ ĐÍCH!', remain: (n) => `Còn ${n} câu`, correct: 'Tăng tốc! Tên lửa tiến lên!', wrong: 'Đáp án đúng:', close: 'Về đường đua', reveal: 'Hiện đáp án', good: 'Tiến lên!', miss: 'Giữ nguyên', check: 'Kiểm tra', resetOrder: 'Chọn lại', orderHint: 'Bấm chọn các thẻ bên dưới theo đúng thứ tự:', trueL: 'ĐÚNG', falseL: 'SAI' };
 
       const COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'];
       const teamCount = Math.max(1, DATA.teams || 3);
@@ -208,7 +217,7 @@
       function openQuestion() {
         if (qIdx >= DATA.questions.length) return;
         const q = DATA.questions[qIdx++];
-        document.getElementById('qText').textContent = q.question;
+        const _qTextEl = document.getElementById('qText'); _qTextEl.textContent = q.question; belloSetMediaSlot(_qTextEl, q);
         const body = document.getElementById('qBody'), fb = document.getElementById('qFeedback'), actions = document.getElementById('qActions');
         body.innerHTML = ''; fb.className = 'feedback-box'; fb.textContent = ''; actions.innerHTML = '';
         let done = false;
@@ -221,6 +230,7 @@
           fb.textContent = ok ? `${TXT.correct} ${q.explanation ? '- ' + q.explanation : ''}` : `${msg || TXT.wrong + ' ' + q.answer}`;
           actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnClose">${TXT.close}</button>`;
           document.getElementById('btnClose').onclick = () => {
+            belloPauseMedia();
             document.getElementById('qModal').classList.remove('open');
             activeTeam = (activeTeam + 1) % teamCount;
             renderTrack();
@@ -236,7 +246,7 @@
             const letter = String.fromCharCode(65 + i);
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'opt-btn';
             btn.setAttribute('data-letter', letter);
-            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${o}</span>`;
+            btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${escHtml(o)}</span>`;
             btn.onclick = () => {
               if (done) return;
               if (!multi) {
@@ -281,6 +291,37 @@
             document.getElementById('btnW').onclick = () => finish(true);
             document.getElementById('btnM').onclick = () => finish(false, q.answer);
           };
+        } else if (q.type === 'order') {
+          const correctSeq = [...(q.options || [])];
+          const shuffled = correctSeq.map((txt, i) => ({ txt, id: i })).sort(() => Math.random() - 0.5);
+          const chosen = [];
+          body.innerHTML = `<p style="margin:0 0 8px; color:#64748b; font-weight:700;">${escHtml(TXT.orderHint)}</p><div class="order-tray" id="orderTray"></div><div class="options-grid" id="orderPool" style="margin-top:12px;"></div>`;
+          function drawOrder() {
+            const tray = document.getElementById('orderTray'), pool = document.getElementById('orderPool');
+            tray.innerHTML = ''; pool.innerHTML = '';
+            chosen.forEach((item, i) => {
+              const chip = document.createElement('span');
+              chip.className = 'order-chip';
+              chip.textContent = `${i + 1}. ${item.txt}`;
+              chip.onclick = () => { if (done) return; chosen.splice(i, 1); drawOrder(); };
+              tray.appendChild(chip);
+            });
+            shuffled.forEach((item) => {
+              if (chosen.some((c) => c.id === item.id)) return;
+              const btn = document.createElement('button');
+              btn.type = 'button'; btn.className = 'opt-btn'; btn.textContent = item.txt;
+              btn.onclick = () => { if (done) return; chosen.push(item); drawOrder(); };
+              pool.appendChild(btn);
+            });
+          }
+          drawOrder();
+          actions.innerHTML = `<button type="button" class="action-btn btn-close" id="btnResetOrder">${escHtml(TXT.resetOrder)}</button><button type="button" class="action-btn btn-check" id="btnCheckOrder">${escHtml(TXT.check)}</button>`;
+          document.getElementById('btnResetOrder').onclick = () => { if (done) return; chosen.length = 0; drawOrder(); };
+          document.getElementById('btnCheckOrder').onclick = () => {
+            if (done) return;
+            const ok = chosen.length === correctSeq.length && chosen.every((v, i) => v.txt === correctSeq[i]);
+            finish(ok, `${TXT.wrong} ${correctSeq.join(' -> ')}`);
+          };
         } else {
           body.innerHTML = `<input id="txtAns" style="width:100%; padding:14px; font-size:1.15rem; border-radius:12px; border:2px solid #cbd5e1;" />`;
           actions.innerHTML = `<button type="button" class="action-btn btn-check" id="btnChk">${TXT.check}</button>`;
@@ -301,6 +342,56 @@
 
       renderTrack();
     })();
-  </script>
+  
+      function escHtml(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function belloPauseMedia() {
+        document.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+      }
+      function belloResolveMedia(raw, kind) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,80})/i);
+        const m2 = s.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]{10,80})/i);
+        const gd = m1 ? m1[1] : (m2 ? m2[1] : '');
+        if (gd) {
+          if (kind === 'image') return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(gd) + '&sz=w1000';
+          const origin = (window.location.protocol === 'http:' || window.location.protocol === 'https:') ? window.location.origin : 'https://bello.t4vn.com';
+          return origin + '/api/media/gdrive/' + encodeURIComponent(gd);
+        }
+        if (s.startsWith('/assets/') && window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
+          return 'https://bello.t4vn.com' + s;
+        }
+        return s;
+      }
+      function belloMediaHtml(q) {
+        if (!q) return '';
+        const img = belloResolveMedia(q.image, 'image');
+        const aud = belloResolveMedia(q.audio, 'audio');
+        if (!img && !aud) return '';
+        const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        return '<div class="q-media-box">' +
+          (img ? '<img class="q-media-img" src="' + esc(img) + '" alt="" onclick="this.classList.toggle(\'zoomed\')" />' : '') +
+          (aud ? '<audio class="q-media-audio" controls preload="auto" src="' + esc(aud) + '"></audio>' : '') +
+          '</div>';
+      }
+      function belloSetMediaSlot(anchorEl, q) {
+        if (!anchorEl) return;
+        let box = document.getElementById('belloQMediaSlot');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'belloQMediaSlot';
+          anchorEl.insertAdjacentElement('afterend', box);
+        }
+        box.querySelectorAll('audio').forEach((a) => { try { a.pause(); } catch {} });
+        box.innerHTML = belloMediaHtml(q);
+      }
+</script>
 </body>
 </html>
