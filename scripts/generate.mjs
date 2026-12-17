@@ -245,22 +245,64 @@ function normalizeType(rawType, question, options, answer) {
   return 'fill';
 }
 
+function detectColumnMap(headerRow) {
+  if (!Array.isArray(headerRow) || !headerRow.length) return null;
+  const map = { type: -1, question: -1, optionsCol: -1, optionCols: [], answer: -1, explanation: -1, image: -1, audio: -1 };
+  headerRow.forEach((raw, idx) => {
+    const h = String(raw ?? '').trim().toLowerCase();
+    if (!h) return;
+    if (map.type < 0 && (h.includes('loại') || h.includes('loai') || h.startsWith('type'))) {
+      map.type = idx;
+    } else if (map.question < 0 && (h.includes('câu hỏi') || h.includes('cau hoi') || h.includes('nội dung') || h.includes('question'))) {
+      map.question = idx;
+    } else if (map.optionsCol < 0 && (h.includes('lựa chọn') || h.includes('lua chon') || h === 'options' || h === 'choices')) {
+      map.optionsCol = idx;
+    } else if (map.answer < 0 && (h.includes('đáp án') || h.includes('dap an') || h.includes('answer'))) {
+      map.answer = idx;
+    } else if (map.explanation < 0 && (h.includes('gợi ý') || h.includes('goi y') || h.includes('giải thích') || h.includes('giai thich') || h.includes('hint') || h.includes('explain'))) {
+      map.explanation = idx;
+    } else if (map.image < 0 && (h.includes('hình ảnh') || h.includes('hinh anh') || h.includes('ảnh') || h.includes('image') || h.includes('img'))) {
+      map.image = idx;
+    } else if (map.audio < 0 && (h.includes('âm thanh') || h.includes('am thanh') || h.includes('audio') || h.includes('sound') || h.includes('mp3'))) {
+      map.audio = idx;
+    } else if (/^[a-h](?:\s|\(|:|\.|$)/i.test(h) || /^(?:opt|option|đáp án|lựa chọn)\s*[a-h]\b/i.test(h)) {
+      map.optionCols.push(idx);
+    }
+  });
+  return map.question >= 0 ? map : null;
+}
+
 function rowsToQuestions(rows) {
   if (rows.length < 2) return [];
+  const colMap = detectColumnMap(rows[0]);
   const list = [];
   for (const r of rows.slice(1)) {
-    const rawType = r[1] ?? '';
-    const question = String(r[2] ?? '').trim();
+    const rawType = colMap ? (colMap.type >= 0 ? r[colMap.type] ?? '' : '') : (r[1] ?? '');
+    const question = String((colMap ? r[colMap.question] : r[2]) ?? '').trim();
     if (!question) continue;
 
-    const options = [r[3], r[4], r[5], r[6], r[7]]
-      .map((x) => String(x ?? '').trim())
-      .filter((x) => x !== '');
+    let options = [];
+    if (colMap && colMap.optionCols.length > 0) {
+      options = colMap.optionCols
+        .slice(0, 8)
+        .map((ci) => String(r[ci] ?? '').trim())
+        .filter((x) => x !== '');
+    } else if (colMap && colMap.optionsCol >= 0) {
+      options = String(r[colMap.optionsCol] ?? '')
+        .split(/\r?\n|\|/)
+        .map((x) => x.trim())
+        .filter((x) => x !== '')
+        .slice(0, 8);
+    } else if (!colMap) {
+      options = [r[3], r[4], r[5], r[6], r[7]]
+        .map((x) => String(x ?? '').trim())
+        .filter((x) => x !== '');
+    }
 
-    const answer = String(r[8] ?? '').trim();
-    const explanation = String(r[9] ?? '').trim();
-    const image = String(r[10] ?? '').trim();
-    const audio = String(r[11] ?? '').trim();
+    const answer = String((colMap ? (colMap.answer >= 0 ? r[colMap.answer] : '') : r[8]) ?? '').trim();
+    const explanation = String((colMap ? (colMap.explanation >= 0 ? r[colMap.explanation] : '') : r[9]) ?? '').trim();
+    const image = String((colMap ? (colMap.image >= 0 ? r[colMap.image] : '') : r[10]) ?? '').trim();
+    const audio = String((colMap ? (colMap.audio >= 0 ? r[colMap.audio] : '') : r[11]) ?? '').trim();
     const type = normalizeType(rawType, question, options, answer);
     if (!type) continue;
 
